@@ -204,237 +204,723 @@ export const skillGroups = [
 
 export const projects = [
   {
-    title: "Perfect Hotel",
-
+    title: "Cooking Master",
+    slug: "cooking-master",
     category: "Simulation",
-
     icon: "hotel",
-
+    coverImage: "",
+    screenshots: [],
     visualStyle:
-      "from-cyan-500/35 via-blue-600/25 to-violet-600/35",
+      "from-orange-500/35 via-red-600/25 to-yellow-500/30",
 
     summary:
-      "A mobile hotel management game featuring player movement, customer service, upgrades, unlockable areas, and progression systems.",
+      "A colorful cooking game featuring food preparation, customer orders, and restaurant-based gameplay.",
 
     description:
-      "Perfect Hotel is a Unity simulation project focused on hotel management and player progression. The player manages hotel services, serves customers, unlocks new areas, and improves the hotel through upgrades. Replace this description with your exact responsibilities and project results.",
+      "Cooking Master is a Unity cooking project centered on preparing recipes, serving customers, and completing food-based gameplay challenges. Replace this temporary description with the actual project details, your contribution, and development results.",
+
+    role: "Unity Game Developer",
+
+    responsibilities: [
+      "Gameplay systems implementation",
+      "Cooking and customer interaction flow",
+      "User interface integration",
+      "Level progression and reward systems",
+      "Performance testing and bug fixing",
+    ],
 
     technologies: [
       "Unity",
       "C#",
       "Mobile",
-      "Animation",
       "UI Systems",
-    ],
-
-    features: [
-      "Player movement and interaction system",
-      "Customer and service gameplay flow",
-      "Hotel upgrade and progression systems",
-      "Mobile user interface implementation",
-      "Android performance optimization",
+      "Animation",
     ],
 
     github: "",
-
     live: "",
-
     video: "",
+    videoEmbed: "",
   },
 
   {
-    title: "Plane Runner",
-
-    category: "Arcade",
-
-    icon: "plane",
-
+    title: "Dyslexia VR",
+    slug: "dyslexia-vr",
+    category: "VR",
+    icon: "multiplayer",
+    coverImage: "",
+    screenshots: [],
     visualStyle:
-      "from-sky-500/35 via-indigo-600/25 to-purple-600/35",
+      "from-blue-500/35 via-indigo-600/30 to-violet-600/35",
 
     summary:
-      "An arcade aircraft runner where the player avoids obstacles, progresses through levels, and unlocks different aircraft.",
+      "A virtual-reality learning experience designed around interactive dyslexia-related activities.",
 
     description:
-      "Plane Runner is a fast arcade game built around aircraft movement, obstacle avoidance, progression, and unlockable planes. The project includes responsive controls, level design, obstacles, game-over flow, and aircraft selection.",
+      "Dyslexia VR is an educational virtual-reality project developed in Unity. The experience uses immersive interactions and learning activities to support its educational objectives. Replace this text with the exact platform, systems, and responsibilities.",
+
+    role: "Unity Game Developer",
+
+    responsibilities: [
+      "VR interaction implementation",
+      "Interactive educational activities",
+      "Scene and user-flow integration",
+      "Input and feedback systems",
+      "VR performance optimization",
+    ],
 
     technologies: [
       "Unity",
       "C#",
-      "WebGL",
-      "Mobile",
+      "Virtual Reality",
+      "XR",
+      "3D Interaction",
+    ],
+
+    github: "",
+    live: "",
+    video: "",
+    videoEmbed: "",
+  },
+
+  {
+    title: "Emotional Intelligence",
+    slug: "emotional-intelligence",
+    category: "Educational",
+    icon: "cloud",
+    coverImage: "",
+    screenshots: [],
+    visualStyle:
+      "from-yellow-400/30 via-orange-500/25 to-pink-500/30",
+
+    summary:
+      "An educational game featuring interactive activities related to emotional intelligence and learning.",
+
+    description:
+      "Emotional Intelligence is a Unity educational project built around interactive learning scenarios. Replace this temporary description with the target audience, gameplay structure, your responsibilities, and the systems you developed.",
+
+    role: "Unity Game Developer",
+
+    responsibilities: [
+      "Interactive scenario implementation",
+      "Educational gameplay flow",
+      "User interface development",
+      "Progress and feedback systems",
+      "Content integration",
+    ],
+
+    technologies: [
+      "Unity",
+      "C#",
+      "Educational Games",
+      "UI",
+      "Animation",
+    ],
+
+    github: "",
+    live: "",
+    video: "",
+    videoEmbed: "",
+  },
+
+  {
+    title: "Envy's Island Adventure",
+    slug: "envys-island-adventure",
+    category: "Adventure",
+    icon: "package",
+    coverImage: "",
+    screenshots: [],
+    visualStyle:
+      "from-emerald-500/35 via-cyan-600/25 to-blue-600/35",
+
+    summary:
+      "An island adventure game featuring exploration, environmental challenges, and character-based gameplay.",
+
+    description:
+      "Envy's Island Adventure is a Unity adventure project based around island exploration and interactive challenges. Replace this description with the actual gameplay loop, story, platform, and your technical contribution.",
+
+    role: "Unity Game Developer",
+
+    responsibilities: [
+      "Character gameplay implementation",
+      "Environment interaction systems",
+      "Adventure progression flow",
+      "Level and checkpoint integration",
+      "Gameplay testing and polish",
+    ],
+
+    technologies: [
+      "Unity",
+      "C#",
+      "Adventure",
       "Level Design",
-    ],
-
-    features: [
-      "Responsive aircraft movement",
-      "Dynamic obstacle system",
-      "Level progression and difficulty scaling",
-      "Aircraft selection and unlocking",
-      "Game-over and restart flow",
+      "Animation",
     ],
 
     github: "",
-
     live: "",
-
     video: "",
+    videoEmbed: "",
   },
 
   {
-    title: "Boomerang Smash",
-
-    category: "WebGL",
-
+    title: "Gumball Drop",
+    slug: "gumball-drop",
+    category: "Casual",
     icon: "target",
-
+    coverImage: "",
+    screenshots: [],
     visualStyle:
-      "from-violet-500/35 via-fuchsia-600/25 to-pink-600/35",
+      "from-cyan-400/35 via-blue-500/25 to-pink-500/35",
 
     summary:
-      "A lightweight WebGL arcade game based on throwing a boomerang, hitting targets, and completing short gameplay challenges.",
+      "A colorful casual game built around dropping, matching, or collecting gumball-style objects.",
 
     description:
-      "Boomerang Smash is a browser-focused Unity game designed for quick arcade sessions. It includes throwing mechanics, target interactions, character states, level progression, and lightweight WebGL performance considerations.",
+      "Gumball Drop is a casual Unity game designed around short and accessible gameplay sessions. Replace this temporary description with the actual mechanics, progression structure, and platforms supported.",
+
+    role: "Unity Game Developer",
+
+    responsibilities: [
+      "Core casual gameplay mechanics",
+      "Object spawning and interaction",
+      "Score and reward systems",
+      "Game-over and restart flow",
+      "Mobile interface implementation",
+    ],
 
     technologies: [
       "Unity",
       "C#",
-      "WebGL",
+      "Mobile",
       "Physics",
       "UI",
     ],
 
-    features: [
-      "Boomerang throwing mechanics",
-      "Target collision and hit feedback",
-      "Level and challenge progression",
-      "Character state management",
-      "WebGL-focused optimization",
-    ],
-
     github: "",
-
     live: "",
-
     video: "",
+    videoEmbed: "",
   },
 
   {
-    title: "Multiplayer Prototype",
-
-    category: "Multiplayer",
-
-    icon: "multiplayer",
-
+    title: "Hush Puppies",
+    slug: "hush-puppies",
+    category: "Arcade",
+    icon: "target",
+    coverImage: "",
+    screenshots: [],
     visualStyle:
-      "from-emerald-500/30 via-cyan-600/25 to-blue-600/35",
+      "from-indigo-500/35 via-violet-600/30 to-fuchsia-500/30",
 
     summary:
-      "A Unity multiplayer prototype demonstrating player synchronization, network state, lobby flow, and gameplay communication.",
+      "A stylized arcade project featuring quick interactions and character-focused gameplay.",
 
     description:
-      "This prototype explores multiplayer gameplay architecture using Unity and Mirror networking. It demonstrates synchronized player movement, room management, player spawning, network state, and connection handling.",
+      "Hush Puppies is a Unity arcade project featuring fast and accessible gameplay. Replace this text with the actual game objective, player mechanics, project platform, and development contribution.",
+
+    role: "Unity Game Developer",
+
+    responsibilities: [
+      "Core gameplay implementation",
+      "Character interaction systems",
+      "Scoring and progression",
+      "Interface and game-state flow",
+      "Gameplay balancing and testing",
+    ],
 
     technologies: [
       "Unity",
       "C#",
-      "Mirror",
-      "Networking",
-      "Multiplayer",
-    ],
-
-    features: [
-      "Networked player spawning",
-      "Player movement synchronization",
-      "Lobby and room flow",
-      "Connection and disconnection handling",
-      "Shared gameplay state",
+      "Arcade",
+      "Mobile",
+      "Animation",
     ],
 
     github: "",
-
     live: "",
-
     video: "",
+    videoEmbed: "",
   },
 
   {
-    title: "Firebase Game Services",
-
-    category: "Backend",
-
-    icon: "cloud",
-
-    visualStyle:
-      "from-orange-500/30 via-red-600/20 to-violet-600/30",
-
-    summary:
-      "A reusable Unity integration for authentication, cloud data, remote configuration, notifications, and analytics.",
-
-    description:
-      "A reusable service architecture designed to connect Unity projects with backend systems. It handles player authentication, cloud data, notifications, remote values, JSON responses, and error handling.",
-
-    technologies: [
-      "Unity",
-      "Firebase",
-      "REST API",
-      "JSON",
-      "Notifications",
-    ],
-
-    features: [
-      "Player authentication",
-      "Cloud save integration",
-      "Remote data configuration",
-      "Push notification support",
-      "Analytics event integration",
-    ],
-
-    github: "",
-
-    live: "",
-
-    video: "",
-  },
-
-  {
-    title: "Reusable Gameplay Systems",
-
-    category: "Gameplay",
-
+    title: "Kingdom Island",
+    slug: "kingdom-island",
+    category: "Adventure",
     icon: "package",
-
+    coverImage: "",
+    screenshots: [],
     visualStyle:
-      "from-slate-500/30 via-blue-700/25 to-cyan-600/30",
+      "from-green-500/35 via-emerald-600/25 to-sky-500/30",
 
     summary:
-      "A collection of reusable Unity systems for inventory, rewards, save data, notifications, interactions, and progression.",
+      "A fantasy island project featuring exploration, environments, and adventure-oriented gameplay.",
 
     description:
-      "A modular collection of gameplay systems created for reuse across multiple Unity projects. The architecture separates data, gameplay logic, and presentation to make features easier to maintain and extend.",
+      "Kingdom Island is a Unity adventure project set in a stylized island environment. Replace this description with the project's real mechanics, player objectives, supported platform, and your individual work.",
+
+    role: "Unity Game Developer",
+
+    responsibilities: [
+      "Player movement and interaction",
+      "Island exploration systems",
+      "Gameplay progression",
+      "Environment and scene integration",
+      "Optimization and bug fixing",
+    ],
 
     technologies: [
       "Unity",
       "C#",
-      "ScriptableObjects",
-      "JSON",
-      "DOTween",
-    ],
-
-    features: [
-      "Reusable component architecture",
-      "Data-driven configuration",
-      "Save and load framework",
-      "Reward and progression systems",
-      "Reusable interface components",
+      "Adventure",
+      "3D",
+      "Level Design",
     ],
 
     github: "",
-
     live: "",
-
     video: "",
+    videoEmbed: "",
+  },
+
+  {
+    title: "Paper Doll Beauty World",
+    slug: "paper-doll-beauty-world",
+    category: "Fashion",
+    icon: "package",
+    coverImage: "",
+    screenshots: [],
+    visualStyle:
+      "from-pink-400/35 via-fuchsia-500/25 to-purple-500/30",
+
+    summary:
+      "A fashion and beauty game featuring paper-doll customization, outfits, and creative activities.",
+
+    description:
+      "Paper Doll Beauty World is a Unity customization project centered on fashion, outfits, beauty activities, and character presentation. Replace this text with the exact features and systems you developed.",
+
+    role: "Unity Game Developer",
+
+    responsibilities: [
+      "Character customization systems",
+      "Outfit and item selection",
+      "Beauty activity implementation",
+      "User interface and navigation",
+      "Save and progression systems",
+    ],
+
+    technologies: [
+      "Unity",
+      "C#",
+      "Character Customization",
+      "Mobile",
+      "UI",
+    ],
+
+    github: "",
+    live: "",
+    video: "",
+    videoEmbed: "",
+  },
+
+  {
+    title: "Parkour Rooftop",
+    slug: "parkour-rooftop",
+    category: "Parkour",
+    icon: "plane",
+    coverImage: "",
+    screenshots: [],
+    visualStyle:
+      "from-orange-500/35 via-red-600/25 to-blue-600/30",
+
+    summary:
+      "A rooftop parkour game featuring movement challenges, obstacles, and action-focused levels.",
+
+    description:
+      "Parkour Rooftop is an action-oriented Unity project built around rooftop movement and obstacle challenges. Replace this description with details about controls, level progression, animation systems, and platform optimization.",
+
+    role: "Unity Game Developer",
+
+    responsibilities: [
+      "Parkour movement mechanics",
+      "Obstacle and collision systems",
+      "Character animation integration",
+      "Level progression and checkpoints",
+      "Gameplay tuning and optimization",
+    ],
+
+    technologies: [
+      "Unity",
+      "C#",
+      "Parkour",
+      "Physics",
+      "Animation",
+    ],
+
+    github: "",
+    live: "",
+    video: "",
+    videoEmbed: "",
+  },
+
+  {
+    title: "Picaflor",
+    slug: "picaflor",
+    category: "Educational",
+    icon: "cloud",
+    coverImage: "",
+    screenshots: [],
+    visualStyle:
+      "from-sky-400/35 via-blue-500/25 to-violet-500/30",
+
+    summary:
+      "An interactive educational Unity project featuring learning activities and child-friendly presentation.",
+
+    description:
+      "Picaflor is an educational game developed in Unity. Replace this temporary description with its actual learning goals, target audience, gameplay activities, supported languages, and your contribution.",
+
+    role: "Unity Game Developer",
+
+    responsibilities: [
+      "Educational gameplay activities",
+      "Child-friendly interaction systems",
+      "Content and animation integration",
+      "Progress and feedback implementation",
+      "Interface development",
+    ],
+
+    technologies: [
+      "Unity",
+      "C#",
+      "Educational Games",
+      "2D",
+      "UI",
+    ],
+
+    github: "",
+    live: "",
+    video: "",
+    videoEmbed: "",
+  },
+
+  {
+    title: "Rooster Card Battle",
+    slug: "rooster-card-battle",
+    category: "Card Game",
+    icon: "multiplayer",
+    coverImage: "",
+    screenshots: [],
+    visualStyle:
+      "from-red-500/35 via-orange-500/25 to-yellow-500/30",
+
+    summary:
+      "A card-battle game featuring rooster characters, strategic actions, and turn-based gameplay.",
+
+    description:
+      "Rooster Card Battle is a Unity card-game project focused on strategic card interactions and battle progression. Replace this text with details about the card architecture, combat rules, AI, multiplayer, or progression systems.",
+
+    role: "Unity Game Developer",
+
+    responsibilities: [
+      "Card and deck systems",
+      "Turn-based battle flow",
+      "Card effect implementation",
+      "Opponent or AI logic",
+      "Battle interface development",
+    ],
+
+    technologies: [
+      "Unity",
+      "C#",
+      "Card Game",
+      "Turn-Based Systems",
+      "UI",
+    ],
+
+    github: "",
+    live: "",
+    video: "",
+    videoEmbed: "",
+  },
+
+  {
+    title: "Scary Mother Escape",
+    slug: "scary-mother-escape",
+    category: "Horror",
+    icon: "target",
+    coverImage: "",
+    screenshots: [],
+    visualStyle:
+      "from-slate-700/40 via-purple-900/35 to-red-900/30",
+
+    summary:
+      "A horror escape game featuring exploration, suspense, puzzles, and enemy encounters.",
+
+    description:
+      "Scary Mother Escape is a Unity horror project based around escaping a dangerous environment while completing objectives and avoiding threats. Replace this description with the exact story, mechanics, and systems you implemented.",
+
+    role: "Unity Game Developer",
+
+    responsibilities: [
+      "Player exploration and interaction",
+      "Enemy or horror-event systems",
+      "Puzzle and objective flow",
+      "Cutscene and animation integration",
+      "Lighting, audio, and gameplay polish",
+    ],
+
+    technologies: [
+      "Unity",
+      "C#",
+      "Horror",
+      "AI",
+      "Cutscenes",
+    ],
+
+    github: "",
+    live: "",
+    video: "",
+    videoEmbed: "",
+  },
+
+  {
+    title: "School Escape Boy",
+    slug: "school-escape-boy",
+    category: "Escape",
+    icon: "package",
+    coverImage: "",
+    screenshots: [],
+    visualStyle:
+      "from-amber-400/30 via-orange-500/25 to-blue-500/30",
+
+    summary:
+      "A school-themed escape game featuring exploration, missions, and environmental challenges.",
+
+    description:
+      "School Escape Boy is a Unity escape project set inside a school environment. Replace this temporary text with the actual objectives, puzzles, character systems, and supported platform.",
+
+    role: "Unity Game Developer",
+
+    responsibilities: [
+      "Player movement and interaction",
+      "Mission and objective systems",
+      "Environmental puzzle implementation",
+      "Scene and level progression",
+      "Game-state and restart flow",
+    ],
+
+    technologies: [
+      "Unity",
+      "C#",
+      "Escape Game",
+      "3D",
+      "AI",
+    ],
+
+    github: "",
+    live: "",
+    video: "",
+    videoEmbed: "",
+  },
+
+  {
+    title: "Shams",
+    slug: "shams",
+    category: "Educational",
+    icon: "cloud",
+    coverImage: "",
+    screenshots: [],
+    visualStyle:
+      "from-yellow-400/30 via-orange-500/25 to-red-500/25",
+
+    summary:
+      "An educational Unity experience featuring interactive content and learning-focused activities.",
+
+    description:
+      "Shams is an educational project created in Unity. Replace this temporary description with the actual learning content, gameplay structure, target age group, languages, and your technical responsibilities.",
+
+    role: "Unity Game Developer",
+
+    responsibilities: [
+      "Interactive learning activities",
+      "Educational content integration",
+      "User-interface implementation",
+      "Animation and feedback systems",
+      "Progress tracking",
+    ],
+
+    technologies: [
+      "Unity",
+      "C#",
+      "Educational Games",
+      "Mobile",
+      "UI",
+    ],
+
+    github: "",
+    live: "",
+    video: "",
+    videoEmbed: "",
+  },
+
+  {
+    title: "Whack Em All",
+    slug: "whack-em-all",
+    category: "Arcade",
+    icon: "target",
+    coverImage: "",
+    screenshots: [],
+    visualStyle:
+      "from-blue-500/35 via-indigo-600/25 to-red-500/30",
+
+    summary:
+      "A fast arcade game based on hitting appearing targets, scoring points, and completing timed challenges.",
+
+    description:
+      "Whack Em All is a Unity arcade game built around quick target interactions and score-based gameplay. Replace this description with the actual control system, target behavior, progression, and platform details.",
+
+    role: "Unity Game Developer",
+
+    responsibilities: [
+      "Target spawning and interaction",
+      "Score and combo systems",
+      "Timer and level progression",
+      "Hit feedback and effects",
+      "Mobile or WebGL optimization",
+    ],
+
+    technologies: [
+      "Unity",
+      "C#",
+      "Arcade",
+      "Mobile",
+      "WebGL",
+    ],
+
+    github: "",
+    live: "",
+    video: "",
+    videoEmbed: "",
+  },
+
+  {
+    title: "Word Lab",
+    slug: "word-lab",
+    category: "Word Game",
+    icon: "cloud",
+    coverImage: "",
+    screenshots: [],
+    visualStyle:
+      "from-cyan-400/35 via-blue-500/25 to-yellow-400/30",
+
+    summary:
+      "An educational word game featuring vocabulary, spelling, and interactive language activities.",
+
+    description:
+      "Word Lab is an educational Unity word project designed around vocabulary and language-learning activities. Replace this text with details about the learning mechanics, content structure, and your responsibilities.",
+
+    role: "Unity Game Developer",
+
+    responsibilities: [
+      "Word and vocabulary activities",
+      "Question and answer systems",
+      "Progress and scoring flow",
+      "Educational content integration",
+      "Interface and feedback implementation",
+    ],
+
+    technologies: [
+      "Unity",
+      "C#",
+      "Word Game",
+      "Educational Games",
+      "UI",
+    ],
+
+    github: "",
+    live: "",
+    video: "",
+    videoEmbed: "",
+  },
+
+  {
+    title: "Words Crunch",
+    slug: "words-crunch",
+    category: "Word Game",
+    icon: "target",
+    coverImage: "",
+    screenshots: [],
+    visualStyle:
+      "from-blue-500/35 via-cyan-500/25 to-violet-500/30",
+
+    summary:
+      "A word-puzzle game featuring letter challenges, vocabulary activities, and score-based progression.",
+
+    description:
+      "Words Crunch is a Unity word-puzzle project involving letters, vocabulary, and interactive challenges. Replace this temporary description with the exact mechanics, game modes, target platform, and your contribution.",
+
+    role: "Unity Game Developer",
+
+    responsibilities: [
+      "Letter and word puzzle systems",
+      "Puzzle generation or content loading",
+      "Score and reward implementation",
+      "Level progression",
+      "User-interface development",
+    ],
+
+    technologies: [
+      "Unity",
+      "C#",
+      "Puzzle",
+      "Word Game",
+      "Mobile",
+    ],
+
+    github: "",
+    live: "",
+    video: "",
+    videoEmbed: "",
+  },
+
+  {
+    title: "Zero Saga",
+    slug: "zero-saga",
+    category: "Action",
+    icon: "plane",
+    coverImage: "",
+    screenshots: [],
+    visualStyle:
+      "from-violet-500/35 via-indigo-600/30 to-cyan-500/30",
+
+    summary:
+      "A stylized action project featuring character gameplay, challenges, and progression-based systems.",
+
+    description:
+      "Zero Saga is a Unity action project featuring stylized characters and gameplay challenges. Replace this temporary description with the actual combat, movement, progression, platform, and technical details.",
+
+    role: "Unity Game Developer",
+
+    responsibilities: [
+      "Character gameplay systems",
+      "Movement or combat implementation",
+      "Enemy and challenge systems",
+      "Progression and game-state flow",
+      "Animation and visual feedback integration",
+    ],
+
+    technologies: [
+      "Unity",
+      "C#",
+      "Action",
+      "Animation",
+      "3D",
+    ],
+
+    github: "",
+    live: "",
+    video: "",
+    videoEmbed: "",
   },
 ];
 
