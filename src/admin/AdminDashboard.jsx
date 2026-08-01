@@ -12,6 +12,8 @@ import {
   FiFolder,
   FiLogOut,
   FiPlus,
+  FiSearch,
+  FiX,
 } from "react-icons/fi";
 
 import {
@@ -24,9 +26,11 @@ import useAuth from "../hooks/useAuth";
 import {
   createProject,
   deleteProject,
+  duplicateProject,
   setProjectPublished,
   subscribeToProjects,
   updateProject,
+  updateProjectOrder,
 } from "../services/projectService";
 
 import ProjectForm from "./ProjectForm";
@@ -68,6 +72,31 @@ function AdminDashboard() {
 
   const [notice, setNotice] =
     useState(null);
+
+    const [
+  searchTerm,
+  setSearchTerm,
+] = useState("");
+
+const [
+  categoryFilter,
+  setCategoryFilter,
+] = useState("All");
+
+const [
+  statusFilter,
+  setStatusFilter,
+] = useState("All");
+
+const [
+  duplicatingId,
+  setDuplicatingId,
+] = useState("");
+
+const [
+  reordering,
+  setReordering,
+] = useState(false);
 
   useEffect(() => {
     const unsubscribe =
@@ -122,6 +151,102 @@ function AdminDashboard() {
         projects.length - published,
     };
   }, [projects]);
+
+  const categories = useMemo(() => {
+  return [
+    "All",
+
+    ...Array.from(
+      new Set(
+        projects
+          .map(
+            (project) =>
+              project.category,
+          )
+          .filter(Boolean),
+      ),
+    ).sort((first, second) =>
+      first.localeCompare(second),
+    ),
+  ];
+}, [projects]);
+
+const hasActiveFilters =
+  searchTerm.trim() !== "" ||
+  categoryFilter !== "All" ||
+  statusFilter !== "All";
+
+const filteredProjects =
+  useMemo(() => {
+    const normalizedSearch =
+      searchTerm
+        .trim()
+        .toLowerCase();
+
+    return projects.filter(
+      (project) => {
+        const matchesCategory =
+          categoryFilter === "All" ||
+          project.category ===
+            categoryFilter;
+
+        const matchesStatus =
+          statusFilter === "All" ||
+          (statusFilter ===
+            "Published" &&
+            project.published) ||
+          (statusFilter ===
+            "Draft" &&
+            !project.published);
+
+        const searchableText = [
+          project.title,
+          project.category,
+          project.summary,
+          project.description,
+          project.role,
+
+          ...(Array.isArray(
+            project.technologies,
+          )
+            ? project.technologies
+            : []),
+
+          ...(Array.isArray(
+            project.features,
+          )
+            ? project.features
+            : []),
+
+          ...(Array.isArray(
+            project.responsibilities,
+          )
+            ? project.responsibilities
+            : []),
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+
+        const matchesSearch =
+          !normalizedSearch ||
+          searchableText.includes(
+            normalizedSearch,
+          );
+
+        return (
+          matchesCategory &&
+          matchesStatus &&
+          matchesSearch
+        );
+      },
+    );
+  }, [
+    projects,
+    searchTerm,
+    categoryFilter,
+    statusFilter,
+  ]);
 
   const showNotice = (
     type,
@@ -307,6 +432,160 @@ function AdminDashboard() {
     }
   };
 
+  const clearFilters = () => {
+  setSearchTerm("");
+  setCategoryFilter("All");
+  setStatusFilter("All");
+};
+
+const handleDuplicateProject =
+  async (project) => {
+    try {
+      setDuplicatingId(
+        project.id,
+      );
+
+      const highestOrder =
+        projects.reduce(
+          (
+            currentHighest,
+            currentProject,
+          ) => {
+            const currentOrder =
+              Number(
+                currentProject.order,
+              );
+
+            return Number.isFinite(
+              currentOrder,
+            )
+              ? Math.max(
+                  currentHighest,
+                  currentOrder,
+                )
+              : currentHighest;
+          },
+          -1,
+        );
+
+      await duplicateProject(
+        project,
+        highestOrder + 1,
+      );
+
+      showNotice(
+        "success",
+        `"${project.title}" duplicated as a draft.`,
+      );
+    } catch (error) {
+      console.error(
+        "Unable to duplicate project:",
+        error,
+      );
+
+      showNotice(
+        "error",
+        "Unable to duplicate the project.",
+      );
+    } finally {
+      setDuplicatingId("");
+    }
+  };
+
+const handleMoveProject =
+  async (
+    projectId,
+    direction,
+  ) => {
+    if (
+      hasActiveFilters ||
+      reordering
+    ) {
+      return;
+    }
+
+    const currentIndex =
+      projects.findIndex(
+        (project) =>
+          project.id === projectId,
+      );
+
+    const targetIndex =
+      currentIndex + direction;
+
+    if (
+      currentIndex < 0 ||
+      targetIndex < 0 ||
+      targetIndex >=
+        projects.length
+    ) {
+      return;
+    }
+
+    const previousProjects = [
+      ...projects,
+    ];
+
+    const reorderedProjects = [
+      ...projects,
+    ];
+
+    const temporaryProject =
+      reorderedProjects[
+        currentIndex
+      ];
+
+    reorderedProjects[
+      currentIndex
+    ] =
+      reorderedProjects[targetIndex];
+
+    reorderedProjects[
+      targetIndex
+    ] = temporaryProject;
+
+    const normalizedProjects =
+      reorderedProjects.map(
+        (project, index) => ({
+          ...project,
+          order: index,
+        }),
+      );
+
+    try {
+      setReordering(true);
+
+      setProjects(
+        normalizedProjects,
+      );
+
+      await updateProjectOrder(
+        normalizedProjects,
+      );
+
+      showNotice(
+        "success",
+        "Project order updated.",
+      );
+    } catch (error) {
+      console.error(
+        "Unable to reorder projects:",
+        error,
+      );
+
+      setProjects(
+        previousProjects,
+      );
+
+      showNotice(
+        "error",
+        "Unable to update project order.",
+      );
+    } finally {
+      setReordering(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-ink-950 text-slate-100">
       <header className="sticky top-0 z-40 border-b border-white/10 bg-ink-900/90 backdrop-blur-xl">
@@ -462,21 +741,188 @@ function AdminDashboard() {
           </div>
         </section>
 
-        <ProjectList
-          projects={projects}
-          loading={loading}
-          deletingId={deletingId}
-          publishingId={
-            publishingId
-          }
-          onEdit={openEditForm}
-          onDelete={
-            handleDeleteProject
-          }
-          onTogglePublished={
-            handleTogglePublished
-          }
+        <section className="glass-panel mb-6 rounded-3xl p-5">
+  <div className="grid gap-4 lg:grid-cols-[1fr_220px_180px_auto]">
+    <div>
+      <label
+        htmlFor="project-search"
+        className="mb-2 block text-sm font-medium text-slate-300"
+      >
+        Search projects
+      </label>
+
+      <div className="relative">
+        <FiSearch className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" />
+
+        <input
+          id="project-search"
+          type="search"
+          value={searchTerm}
+          onChange={(event) => {
+            setSearchTerm(
+              event.target.value,
+            );
+          }}
+          placeholder="Search title, technology, role..."
+          className="focus-ring w-full rounded-xl border border-white/10 bg-white/5 py-3 pl-11 pr-4 text-white outline-none transition placeholder:text-slate-600 focus:border-brand-400/50"
         />
+      </div>
+    </div>
+
+    <div>
+      <label
+        htmlFor="category-filter"
+        className="mb-2 block text-sm font-medium text-slate-300"
+      >
+        Category
+      </label>
+
+      <select
+        id="category-filter"
+        value={categoryFilter}
+        onChange={(event) => {
+          setCategoryFilter(
+            event.target.value,
+          );
+        }}
+        className="focus-ring w-full rounded-xl border border-white/10 bg-ink-900 px-4 py-3 text-white outline-none transition focus:border-brand-400/50"
+      >
+        {categories.map(
+          (category) => (
+            <option
+              key={category}
+              value={category}
+            >
+              {category}
+            </option>
+          ),
+        )}
+      </select>
+    </div>
+
+    <div>
+      <label
+        htmlFor="status-filter"
+        className="mb-2 block text-sm font-medium text-slate-300"
+      >
+        Status
+      </label>
+
+      <select
+        id="status-filter"
+        value={statusFilter}
+        onChange={(event) => {
+          setStatusFilter(
+            event.target.value,
+          );
+        }}
+        className="focus-ring w-full rounded-xl border border-white/10 bg-ink-900 px-4 py-3 text-white outline-none transition focus:border-brand-400/50"
+      >
+        <option value="All">
+          All
+        </option>
+
+        <option value="Published">
+          Published
+        </option>
+
+        <option value="Draft">
+          Draft
+        </option>
+      </select>
+    </div>
+
+    <div className="flex items-end">
+      <button
+        type="button"
+        onClick={clearFilters}
+        disabled={
+          !hasActiveFilters
+        }
+        className="focus-ring inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 font-semibold text-slate-300 transition hover:border-brand-400/30 hover:text-brand-300 disabled:cursor-not-allowed disabled:opacity-30"
+      >
+        <FiX />
+
+        Clear
+      </button>
+    </div>
+  </div>
+
+  <div className="mt-5 flex flex-col gap-2 border-t border-white/10 pt-4 text-sm sm:flex-row sm:items-center sm:justify-between">
+    <p className="text-slate-400">
+      Showing{" "}
+      <span className="font-semibold text-white">
+        {filteredProjects.length}
+      </span>{" "}
+      of{" "}
+      <span className="font-semibold text-white">
+        {projects.length}
+      </span>{" "}
+      projects
+    </p>
+
+    <p
+      className={
+        hasActiveFilters
+          ? "text-amber-200"
+          : "text-slate-500"
+      }
+    >
+      {hasActiveFilters
+        ? "Clear filters to change project order."
+        : "Use arrows to control public display order."}
+    </p>
+  </div>
+</section>
+
+   <ProjectList
+  projects={filteredProjects}
+  loading={loading}
+
+  deletingId={deletingId}
+  publishingId={
+    publishingId
+  }
+  duplicatingId={
+    duplicatingId
+  }
+
+  reordering={reordering}
+  orderingEnabled={
+    !hasActiveFilters
+  }
+
+  emptyTitle={
+    projects.length === 0
+      ? "No Firestore projects yet"
+      : "No matching projects"
+  }
+
+  emptyDescription={
+    projects.length === 0
+      ? "Press Add Project to create your first CMS-managed portfolio project."
+      : "Change or clear the current search and filters."
+  }
+
+  onEdit={openEditForm}
+
+  onDelete={
+    handleDeleteProject
+  }
+
+  onDuplicate={
+    handleDuplicateProject
+  }
+
+  onMove={
+    handleMoveProject
+  }
+
+  onTogglePublished={
+    handleTogglePublished
+  }
+/>
+        
       </main>
     </div>
   );

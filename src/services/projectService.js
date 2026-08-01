@@ -6,6 +6,7 @@ import {
   onSnapshot,
   serverTimestamp,
   updateDoc,
+  writeBatch,
 } from "firebase/firestore";
 
 import { db } from "./firebase";
@@ -148,9 +149,10 @@ function createProjectPayload(project) {
       project.features,
     ),
 
-    technologies: cleanStringArray(
-      project.technologies,
-    ),
+    technologies:
+      cleanStringArray(
+        project.technologies,
+      ),
 
     coverImage: cleanMediaAsset(
       project.coverImage,
@@ -161,9 +163,7 @@ function createProjectPayload(project) {
     ),
 
     github: cleanText(project.github),
-
     live: cleanText(project.live),
-
     video: cleanText(project.video),
 
     playStore: cleanText(
@@ -280,10 +280,8 @@ export async function createProject(
       projectsCollection,
       {
         ...payload,
-
         createdAt:
           serverTimestamp(),
-
         updatedAt:
           serverTimestamp(),
       },
@@ -315,7 +313,6 @@ export async function updateProject(
     projectReference,
     {
       ...payload,
-
       updatedAt:
         serverTimestamp(),
     },
@@ -369,4 +366,95 @@ export async function setProjectPublished(
         serverTimestamp(),
     },
   );
+}
+
+export async function updateProjectOrder(
+  projects,
+) {
+  if (!Array.isArray(projects)) {
+    throw new Error(
+      "Projects array is required.",
+    );
+  }
+
+  if (projects.length === 0) {
+    return;
+  }
+
+  const batch = writeBatch(db);
+
+  projects.forEach(
+    (project, index) => {
+      if (!project.id) {
+        return;
+      }
+
+      const projectReference = doc(
+        db,
+        "projects",
+        project.id,
+      );
+
+      batch.update(
+        projectReference,
+        {
+          order: index,
+          updatedAt:
+            serverTimestamp(),
+        },
+      );
+    },
+  );
+
+  await batch.commit();
+}
+
+export async function duplicateProject(
+  project,
+  nextOrder,
+) {
+  if (!project) {
+    throw new Error(
+      "Project data is required.",
+    );
+  }
+
+  const originalTitle =
+    cleanText(project.title) ||
+    "Untitled Project";
+
+  const duplicateData = {
+    ...project,
+
+    title: `${originalTitle} Copy`,
+
+    published: false,
+    featured: false,
+
+    order:
+      Number.isFinite(
+        Number(nextOrder),
+      )
+        ? Number(nextOrder)
+        : 0,
+  };
+
+  const payload =
+    createProjectPayload(
+      duplicateData,
+    );
+
+  const documentReference =
+    await addDoc(
+      projectsCollection,
+      {
+        ...payload,
+        createdAt:
+          serverTimestamp(),
+        updatedAt:
+          serverTimestamp(),
+      },
+    );
+
+  return documentReference.id;
 }
