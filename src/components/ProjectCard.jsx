@@ -1,6 +1,8 @@
 import { motion } from "framer-motion";
 
-import { FiArrowUpRight } from "react-icons/fi";
+import {
+  FiArrowUpRight,
+} from "react-icons/fi";
 
 import ProjectVisual from "./ProjectVisual";
 
@@ -9,6 +11,13 @@ function ProjectCard({
   index,
   onOpen,
 }) {
+  const technologies =
+    Array.isArray(
+      project.technologies,
+    )
+      ? project.technologies
+      : [];
+
   return (
     <motion.article
       layout
@@ -32,13 +41,17 @@ function ProjectCard({
     >
       <button
         type="button"
-        onClick={() => onOpen(project)}
+        onClick={() =>
+          onOpen(project)
+        }
         className="focus-ring block h-full w-full text-left"
         aria-label={`Open details for ${project.title}`}
       >
         <div className="overflow-hidden border-b border-white/10">
           <div className="transition duration-500 group-hover:scale-[1.035]">
-            <ProjectVisual project={project} />
+            <ProjectVisual
+              project={project}
+            />
           </div>
         </div>
 
@@ -63,18 +76,25 @@ function ProjectCard({
             {project.summary}
           </p>
 
-          <div className="mt-5 flex flex-wrap gap-2">
-            {project.technologies
-              .slice(0, 4)
-              .map((technology) => (
-                <span
-                  key={technology}
-                  className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-slate-300"
-                >
-                  {technology}
-                </span>
-              ))}
-          </div>
+          {technologies.length > 0 && (
+            <div className="mt-5 flex flex-wrap gap-2">
+              {technologies
+                .slice(0, 4)
+                .map(
+                  (
+                    technology,
+                    technologyIndex,
+                  ) => (
+                    <span
+                      key={`${technology}-${technologyIndex}`}
+                      className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-slate-300"
+                    >
+                      {technology}
+                    </span>
+                  ),
+                )}
+            </div>
+          )}
         </div>
       </button>
     </motion.article>

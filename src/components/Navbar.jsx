@@ -27,7 +27,9 @@ function Navbar() {
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 16);
+      setScrolled(
+        window.scrollY > 16,
+      );
     };
 
     handleScroll();
@@ -53,9 +55,36 @@ function Navbar() {
       menuOpen ? "hidden" : "";
 
     return () => {
-      document.body.style.overflow = "";
+      document.body.style.overflow =
+        "";
     };
   }, [menuOpen]);
+
+  const scrollToSection = (
+    sectionReference,
+  ) => {
+    const sectionId =
+      sectionReference.replace(
+        "#",
+        "",
+      );
+
+    const section =
+      document.getElementById(
+        sectionId,
+      );
+
+    if (!section) {
+      return;
+    }
+
+    setMenuOpen(false);
+
+    section.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  };
 
   return (
     <header
@@ -69,9 +98,12 @@ function Navbar() {
         className="container-shell flex h-20 items-center justify-between"
         aria-label="Main navigation"
       >
-        <a
-          href="#home"
-          className="focus-ring flex items-center gap-3 rounded-lg"
+        <button
+          type="button"
+          onClick={() =>
+            scrollToSection("#home")
+          }
+          className="focus-ring flex items-center gap-3 rounded-lg text-left"
           aria-label={`${profile.name} home`}
         >
           <span className="grid h-10 w-10 place-items-center rounded-xl border border-brand-400/30 bg-brand-400/10 font-display text-sm font-bold text-brand-300">
@@ -81,17 +113,22 @@ function Navbar() {
           <span className="hidden font-display text-sm font-semibold tracking-wide text-white sm:block">
             {profile.name}
           </span>
-        </a>
+        </button>
 
         <div className="hidden items-center gap-7 md:flex">
           {navigation.map((item) => (
-            <a
+            <button
               key={item.href}
-              href={item.href}
+              type="button"
+              onClick={() =>
+                scrollToSection(
+                  item.href,
+                )
+              }
               className="focus-ring rounded-md text-sm font-medium text-slate-300 transition hover:text-brand-300"
             >
               {item.label}
-            </a>
+            </button>
           ))}
 
           <a
@@ -120,7 +157,11 @@ function Navbar() {
           }
           aria-expanded={menuOpen}
         >
-          {menuOpen ? <FiX /> : <FiMenu />}
+          {menuOpen ? (
+            <FiX />
+          ) : (
+            <FiMenu />
+          )}
         </button>
       </nav>
 
@@ -142,18 +183,22 @@ function Navbar() {
             className="border-t border-white/10 bg-ink-950/98 px-4 pb-6 pt-4 backdrop-blur-xl md:hidden"
           >
             <div className="container-shell flex flex-col gap-2">
-              {navigation.map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => {
-                    setMenuOpen(false);
-                  }}
-                  className="focus-ring rounded-xl px-4 py-3 text-base font-medium text-slate-200 transition hover:bg-white/5 hover:text-brand-300"
-                >
-                  {item.label}
-                </a>
-              ))}
+              {navigation.map(
+                (item) => (
+                  <button
+                    key={item.href}
+                    type="button"
+                    onClick={() =>
+                      scrollToSection(
+                        item.href,
+                      )
+                    }
+                    className="focus-ring rounded-xl px-4 py-3 text-left text-base font-medium text-slate-200 transition hover:bg-white/5 hover:text-brand-300"
+                  >
+                    {item.label}
+                  </button>
+                ),
+              )}
 
               <a
                 href={profile.github}

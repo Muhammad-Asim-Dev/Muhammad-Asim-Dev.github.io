@@ -1,3 +1,13 @@
+import {
+  Navigate,
+  Route,
+  Routes,
+} from "react-router-dom";
+
+import AdminDashboard from "./admin/AdminDashboard";
+import AdminLogin from "./admin/AdminLogin";
+import ProtectedRoute from "./admin/ProtectedRoute";
+
 import About from "./components/About";
 import BackgroundEffects from "./components/BackgroundEffects";
 import Contact from "./components/Contact";
@@ -9,7 +19,7 @@ import Projects from "./components/Projects";
 import ScrollToTop from "./components/ScrollToTop";
 import Skills from "./components/Skills";
 
-function App() {
+function PortfolioWebsite() {
   return (
     <div className="min-h-screen overflow-x-hidden bg-ink-950 text-slate-100">
       <BackgroundEffects />
@@ -18,15 +28,10 @@ function App() {
 
       <main className="relative z-10">
         <Hero />
-
         <About />
-
         <Skills />
-
         <Projects />
-
         <Experience />
-
         <Contact />
       </main>
 
@@ -34,6 +39,41 @@ function App() {
 
       <ScrollToTop />
     </div>
+  );
+}
+
+function App() {
+  return (
+    <Routes>
+      <Route
+        path="/"
+        element={<PortfolioWebsite />}
+      />
+
+      <Route
+        path="/admin/login"
+        element={<AdminLogin />}
+      />
+
+      <Route
+        path="/admin"
+        element={
+          <ProtectedRoute>
+            <AdminDashboard />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="*"
+        element={
+          <Navigate
+            to="/"
+            replace
+          />
+        }
+      />
+    </Routes>
   );
 }
 
