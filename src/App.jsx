@@ -1,11 +1,11 @@
 import {
-  Navigate,
   Route,
   Routes,
 } from "react-router-dom";
 
 import AdminDashboard from "./admin/AdminDashboard";
 import AdminLogin from "./admin/AdminLogin";
+import BackupManager from "./admin/BackupManager";
 import ProtectedRoute from "./admin/ProtectedRoute";
 import SiteContentEditor from "./admin/SiteContentEditor";
 
@@ -16,6 +16,7 @@ import Experience from "./components/Experience";
 import Footer from "./components/Footer";
 import Hero from "./components/Hero";
 import Navbar from "./components/Navbar";
+import NotFound from "./components/NotFound";
 import PortfolioSeo from "./components/PortfolioSeo";
 import Projects from "./components/Projects";
 import ScrollToTop from "./components/ScrollToTop";
@@ -87,13 +88,17 @@ function App() {
       />
 
       <Route
-        path="*"
+        path="/admin/backup"
         element={
-          <Navigate
-            to="/"
-            replace
-          />
+          <ProtectedRoute>
+            <BackupManager />
+          </ProtectedRoute>
         }
+      />
+
+      <Route
+        path="*"
+        element={<NotFound />}
       />
     </Routes>
   );
