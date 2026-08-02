@@ -18,27 +18,31 @@ import Navbar from "./components/Navbar";
 import Projects from "./components/Projects";
 import ScrollToTop from "./components/ScrollToTop";
 import Skills from "./components/Skills";
+import SiteContentEditor from "./admin/SiteContentEditor";
+import SiteContentProvider from "./context/SiteContentProvider";
 
 function PortfolioWebsite() {
   return (
-    <div className="min-h-screen overflow-x-hidden bg-ink-950 text-slate-100">
-      <BackgroundEffects />
+    <SiteContentProvider>
+      <div className="min-h-screen overflow-x-hidden bg-ink-950 text-slate-100">
+        <BackgroundEffects />
 
-      <Navbar />
+        <Navbar />
 
-      <main className="relative z-10">
-        <Hero />
-        <About />
-        <Skills />
-        <Projects />
-        <Experience />
-        <Contact />
-      </main>
+        <main className="relative z-10">
+          <Hero />
+          <About />
+          <Skills />
+          <Projects />
+          <Experience />
+          <Contact />
+        </main>
 
-      <Footer />
+        <Footer />
 
-      <ScrollToTop />
-    </div>
+        <ScrollToTop />
+      </div>
+    </SiteContentProvider>
   );
 }
 
@@ -63,6 +67,14 @@ function App() {
           </ProtectedRoute>
         }
       />
+      <Route
+  path="/admin/content"
+  element={
+    <ProtectedRoute>
+      <SiteContentEditor />
+    </ProtectedRoute>
+  }
+/>
 
       <Route
         path="*"

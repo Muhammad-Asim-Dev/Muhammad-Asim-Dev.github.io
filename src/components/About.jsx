@@ -7,12 +7,15 @@ import {
   FiTarget,
 } from "react-icons/fi";
 
-import {
-  focusAreas,
-  profile,
-} from "../data/portfolioData";
+// import {
+//   focusAreas,
+//   profile,
+// } from "../data/portfolioData";
+import useSiteContent from "../hooks/useSiteContent";
 
 import SectionTitle from "./SectionTitle";
+
+
 
 const focusIcons = {
   gamepad: FiTarget,
@@ -22,11 +25,16 @@ const focusIcons = {
 };
 
 function About() {
+    const {
+    profile,
+    focusAreas,
+  } = useSiteContent();
   return (
     <section
       id="about"
       className="border-y border-white/5 bg-white/[0.015] py-24"
     >
+      
       <div className="container-shell">
         <SectionTitle
           eyebrow="About Me"
@@ -100,6 +108,7 @@ function About() {
               </p>
             </div>
           </motion.article>
+          
 
           <div className="grid gap-4 sm:grid-cols-2">
             {focusAreas.map(

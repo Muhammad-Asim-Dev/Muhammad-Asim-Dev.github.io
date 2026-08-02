@@ -13,12 +13,22 @@ import {
   FiX,
 } from "react-icons/fi";
 
+// import {
+//   navigation,
+//   profile,
+// } from "../data/portfolioData";
+
 import {
   navigation,
-  profile,
 } from "../data/portfolioData";
 
+import useSiteContent from "../hooks/useSiteContent";
+
 function Navbar() {
+
+  const { profile } =
+  useSiteContent();
+
   const [menuOpen, setMenuOpen] =
     useState(false);
 

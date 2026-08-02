@@ -6,7 +6,8 @@ import {
   FiLinkedin,
 } from "react-icons/fi";
 
-import { profile } from "../data/portfolioData";
+// import { profile } from "../data/portfolioData";
+import useSiteContent from "../hooks/useSiteContent";
 
 const containerAnimation = {
   hidden: {},
@@ -36,6 +37,8 @@ const itemAnimation = {
 };
 
 function Hero() {
+        const { profile } =
+  useSiteContent();
   return (
     <section
       id="home"

@@ -11,11 +11,17 @@ import {
   FiMapPin,
 } from "react-icons/fi";
 
-import { profile } from "../data/portfolioData";
+// import { profile } from "../data/portfolioData";
+
+import useSiteContent from "../hooks/useSiteContent";
 
 import SectionTitle from "./SectionTitle";
 
 function Contact() {
+
+      const { profile } =
+  useSiteContent();
+
   const [copied, setCopied] =
     useState(false);
 

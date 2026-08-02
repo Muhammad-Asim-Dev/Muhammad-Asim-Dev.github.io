@@ -22,7 +22,9 @@ import {
   SiUnity,
 } from "react-icons/si";
 
-import { skillGroups } from "../data/portfolioData";
+// import { skillGroups } from "../data/portfolioData";
+
+import useSiteContent from "../hooks/useSiteContent";
 
 import SectionTitle from "./SectionTitle";
 
@@ -46,6 +48,10 @@ const skillIcons = {
 };
 
 function Skills() {
+
+  const { skillGroups } =
+  useSiteContent();
+
   return (
     <section
       id="skills"

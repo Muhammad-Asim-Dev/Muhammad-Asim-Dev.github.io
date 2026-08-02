@@ -5,11 +5,14 @@ import {
   FiCheck,
 } from "react-icons/fi";
 
-import { experience } from "../data/portfolioData";
+import useSiteContent from "../hooks/useSiteContent";
 
 import SectionTitle from "./SectionTitle";
 
 function Experience() {
+  const { experience } =
+    useSiteContent();
+
   return (
     <section
       id="experience"
@@ -19,12 +22,15 @@ function Experience() {
         <SectionTitle
           eyebrow="Experience"
           title="A timeline of development work and technical responsibilities."
-          description="You can replace the sample information with your actual company, freelance, internship, or personal project experience."
+          description="My professional experience, development work, and technical responsibilities."
         />
 
         <div className="relative space-y-7 before:absolute before:bottom-5 before:left-5 before:top-5 before:w-px before:bg-gradient-to-b before:from-brand-400 before:via-accent-500 before:to-transparent sm:before:left-6">
           {experience.map(
-            (experienceItem, index) => (
+            (
+              experienceItem,
+              index,
+            ) => (
               <motion.article
                 key={`${experienceItem.role}-${index}`}
                 initial={{
@@ -66,35 +72,51 @@ function Experience() {
                       </p>
                     </div>
 
-                    <span className="w-fit rounded-full border border-brand-400/25 bg-brand-400/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-brand-300">
-                      {
-                        experienceItem.period
-                      }
-                    </span>
+                    {experienceItem.period && (
+                      <span className="w-fit rounded-full border border-brand-400/25 bg-brand-400/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-brand-300">
+                        {
+                          experienceItem.period
+                        }
+                      </span>
+                    )}
                   </div>
 
-                  <p className="mt-5 leading-7 text-slate-400">
-                    {
-                      experienceItem.description
-                    }
-                  </p>
+                  {experienceItem.description && (
+                    <p className="mt-5 leading-7 text-slate-400">
+                      {
+                        experienceItem.description
+                      }
+                    </p>
+                  )}
 
-                  <ul className="mt-6 grid gap-3 md:grid-cols-2">
-                    {experienceItem.highlights.map(
-                      (highlight) => (
-                        <li
-                          key={highlight}
-                          className="flex gap-3 text-sm leading-6 text-slate-300"
-                        >
-                          <FiCheck className="mt-1 shrink-0 text-brand-300" />
+                  {Array.isArray(
+                    experienceItem.highlights,
+                  ) &&
+                    experienceItem
+                      .highlights.length >
+                      0 && (
+                      <ul className="mt-6 grid gap-3 md:grid-cols-2">
+                        {experienceItem.highlights.map(
+                          (
+                            highlight,
+                            highlightIndex,
+                          ) => (
+                            <li
+                              key={`${highlight}-${highlightIndex}`}
+                              className="flex gap-3 text-sm leading-6 text-slate-300"
+                            >
+                              <FiCheck className="mt-1 shrink-0 text-brand-300" />
 
-                          <span>
-                            {highlight}
-                          </span>
-                        </li>
-                      ),
+                              <span>
+                                {
+                                  highlight
+                                }
+                              </span>
+                            </li>
+                          ),
+                        )}
+                      </ul>
                     )}
-                  </ul>
                 </div>
               </motion.article>
             ),
