@@ -24,24 +24,84 @@ function SiteContentProvider({
     useState("");
 
   useEffect(() => {
+    let listenerResolved = false;
+
+    const fallbackTimeout =
+      window.setTimeout(() => {
+        if (listenerResolved) {
+          return;
+        }
+
+        console.warn(
+          "Site content listener timed out. Using fallback content.",
+        );
+
+        setContent(
+          defaultSiteContent,
+        );
+
+        setLoading(false);
+
+        setError(
+          "Using local fallback content because Firestore did not respond.",
+        );
+      }, 12000);
+
     const unsubscribe =
       subscribeToSiteContent(
         (loadedContent) => {
+          listenerResolved = true;
+
+          window.clearTimeout(
+            fallbackTimeout,
+          );
+
           setContent(loadedContent);
           setLoading(false);
           setError("");
         },
 
-        () => {
+        (loadError) => {
+          listenerResolved = true;
+
+          window.clearTimeout(
+            fallbackTimeout,
+          );
+
+          console.error(
+            "Site content provider error:",
+            loadError,
+          );
+
+          setContent(
+            defaultSiteContent,
+          );
+
           setLoading(false);
 
           setError(
-            "Unable to load portfolio content.",
+            loadError?.code ===
+              "permission-denied"
+              ? "Firestore denied access to site content."
+              : "Unable to load Firestore site content.",
           );
         },
       );
 
-    return unsubscribe;
+    return () => {
+      listenerResolved = true;
+
+      window.clearTimeout(
+        fallbackTimeout,
+      );
+
+      if (
+        typeof unsubscribe ===
+        "function"
+      ) {
+        unsubscribe();
+      }
+    };
   }, []);
 
   const value = useMemo(

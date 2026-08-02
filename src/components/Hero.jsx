@@ -39,6 +39,15 @@ const itemAnimation = {
 function Hero() {
         const { profile } =
   useSiteContent();
+
+  const avatarUrl =
+  profile.avatar?.url || "";
+
+const resumeLink =
+  profile.resumeFile?.url ||
+  profile.resumeUrl ||
+  "";
+
   return (
     <section
       id="home"
@@ -109,7 +118,19 @@ function Hero() {
               View GitHub
             </a>
 
-            <a
+{resumeLink && (
+  <a
+    href={resumeLink}
+    target="_blank"
+    rel="noreferrer"
+    className="focus-ring inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-6 py-3.5 font-semibold text-white transition hover:-translate-y-0.5 hover:border-brand-400/40 hover:bg-white/10"
+  >
+    <FiDownload />
+
+    View Resume
+  </a>
+)}
+            {/* <a
               href={profile.resumeUrl}
               download
               className="focus-ring inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-6 py-3.5 font-semibold text-white transition hover:-translate-y-0.5 hover:border-brand-400/40 hover:bg-white/10"
@@ -117,7 +138,7 @@ function Hero() {
               <FiDownload />
 
               Download Resume
-            </a>
+            </a> */}
           </motion.div>
 
           <motion.div
@@ -181,11 +202,19 @@ function Hero() {
           className="absolute inset-8 rounded-[3rem] border border-accent-400/20"
         />
 
-        <div className="glass-panel absolute inset-16 grid place-items-center rounded-[2.5rem]">
-          <span className="gradient-text font-display text-5xl font-bold">
-            MA
-          </span>
-        </div>
+<div className="glass-panel absolute inset-16 grid place-items-center overflow-hidden rounded-[2.5rem]">
+  {avatarUrl ? (
+    <img
+      src={avatarUrl}
+      alt={profile.name}
+      className="h-full w-full object-cover"
+    />
+  ) : (
+    <span className="gradient-text font-display text-5xl font-bold">
+      {profile.initials}
+    </span>
+  )}
+</div>
       </div>
     </section>
   );

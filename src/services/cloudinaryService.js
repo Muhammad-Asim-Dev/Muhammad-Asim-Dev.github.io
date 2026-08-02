@@ -2,12 +2,19 @@ const cloudName =
   import.meta.env
     .VITE_CLOUDINARY_CLOUD_NAME;
 
-const uploadPreset =
+const imageUploadPreset =
   import.meta.env
     .VITE_CLOUDINARY_UPLOAD_PRESET;
 
+const documentUploadPreset =
+  import.meta.env
+    .VITE_CLOUDINARY_DOCUMENT_PRESET;
+
 const MAX_IMAGE_SIZE =
   10 * 1024 * 1024;
+
+const MAX_RESUME_SIZE =
+  5 * 1024 * 1024;
 
 const ALLOWED_IMAGE_TYPES = [
   "image/jpeg",
@@ -16,7 +23,9 @@ const ALLOWED_IMAGE_TYPES = [
   "image/gif",
 ];
 
-function validateConfiguration() {
+function validateCommonConfiguration(
+  uploadPreset,
+) {
   if (!cloudName) {
     throw new Error(
       "VITE_CLOUDINARY_CLOUD_NAME is missing.",
@@ -25,7 +34,7 @@ function validateConfiguration() {
 
   if (!uploadPreset) {
     throw new Error(
-      "VITE_CLOUDINARY_UPLOAD_PRESET is missing.",
+      "Cloudinary upload preset is missing.",
     );
   }
 }
@@ -54,6 +63,32 @@ function validateImage(file) {
   }
 }
 
+function validateResume(file) {
+  if (!(file instanceof File)) {
+    throw new Error(
+      "Please select a valid resume.",
+    );
+  }
+
+  const isPdf =
+    file.type === "application/pdf" ||
+    file.name
+      .toLowerCase()
+      .endsWith(".pdf");
+
+  if (!isPdf) {
+    throw new Error(
+      "Resume must be a PDF file.",
+    );
+  }
+
+  if (file.size > MAX_RESUME_SIZE) {
+    throw new Error(
+      "Resume size must be less than 5 MB.",
+    );
+  }
+}
+
 function createUploadResult(response) {
   return {
     url: response.secure_url,
@@ -69,26 +104,27 @@ function createUploadResult(response) {
       response.original_filename || "",
 
     resourceType:
-      response.resource_type || "image",
+      response.resource_type || "",
   };
 }
 
-export function uploadImage(
+function uploadAsset(
   file,
-  options = {},
-) {
-  validateConfiguration();
-  validateImage(file);
-
-  const {
-    folder = "portfolio/projects",
+  {
+    resourceType,
+    uploadPreset,
+    folder,
     onProgress,
-  } = options;
+  },
+) {
+  validateCommonConfiguration(
+    uploadPreset,
+  );
 
   return new Promise(
     (resolve, reject) => {
       const uploadUrl =
-        `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`;
+        `https://api.cloudinary.com/v1_1/${cloudName}/${resourceType}/upload`;
 
       const formData =
         new FormData();
@@ -100,15 +136,6 @@ export function uploadImage(
         uploadPreset,
       );
 
-      /*
-       * Some unsigned presets may control
-       * the asset folder from Cloudinary.
-       *
-       * If your preset rejects this field,
-       * remove the folder append below and
-       * configure the folder inside the
-       * Cloudinary upload preset instead.
-       */
       if (folder) {
         formData.append(
           "asset_folder",
@@ -176,11 +203,12 @@ export function uploadImage(
             return;
           }
 
-          const message =
-            response?.error?.message ||
-            "Unable to upload image.";
-
-          reject(new Error(message));
+          reject(
+            new Error(
+              response?.error?.message ||
+                "Unable to upload file.",
+            ),
+          );
         },
       );
 
@@ -189,7 +217,7 @@ export function uploadImage(
         () => {
           reject(
             new Error(
-              "Network error while uploading image.",
+              "Network error while uploading file.",
             ),
           );
         },
@@ -200,7 +228,7 @@ export function uploadImage(
         () => {
           reject(
             new Error(
-              "Image upload was cancelled.",
+              "File upload was cancelled.",
             ),
           );
         },
@@ -209,4 +237,46 @@ export function uploadImage(
       request.send(formData);
     },
   );
+}
+
+export function uploadImage(
+  file,
+  options = {},
+) {
+  validateImage(file);
+
+  return uploadAsset(file, {
+    resourceType: "image",
+
+    uploadPreset:
+      imageUploadPreset,
+
+    folder:
+      options.folder ||
+      "portfolio/projects",
+
+    onProgress:
+      options.onProgress,
+  });
+}
+
+export function uploadResume(
+  file,
+  options = {},
+) {
+  validateResume(file);
+
+  return uploadAsset(file, {
+    resourceType: "raw",
+
+    uploadPreset:
+      documentUploadPreset,
+
+    folder:
+      options.folder ||
+      "portfolio/resumes",
+
+    onProgress:
+      options.onProgress,
+  });
 }

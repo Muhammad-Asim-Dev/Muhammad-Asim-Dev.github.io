@@ -14,13 +14,17 @@ import {
   FiXCircle,
 } from "react-icons/fi";
 
-import { Link } from "react-router-dom";
+import {
+  Link,
+} from "react-router-dom";
 
 import {
   defaultSiteContent,
+  getSiteContent,
   saveSiteContent,
-  subscribeToSiteContent,
 } from "../services/siteContentService";
+
+import ProfileMediaUploader from "./ProfileMediaUploader";
 
 function Field({
   label,
@@ -42,7 +46,7 @@ function Field({
           onChange(event.target.value)
         }
         placeholder={placeholder}
-        className="focus-ring w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none placeholder:text-slate-600 focus:border-brand-400/50"
+        className="focus-ring w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none transition placeholder:text-slate-600 focus:border-brand-400/50"
       />
     </label>
   );
@@ -68,13 +72,73 @@ function TextArea({
         }
         rows={rows}
         placeholder={placeholder}
-        className="focus-ring w-full resize-y rounded-xl border border-white/10 bg-white/5 px-4 py-3 leading-7 text-white outline-none placeholder:text-slate-600 focus:border-brand-400/50"
+        className="focus-ring w-full resize-y rounded-xl border border-white/10 bg-white/5 px-4 py-3 leading-7 text-white outline-none transition placeholder:text-slate-600 focus:border-brand-400/50"
       />
     </label>
   );
 }
 
 function createEditorState(content) {
+  const source =
+    content || defaultSiteContent;
+
+  return {
+    profile: {
+      ...source.profile,
+    },
+
+    focusAreas: Array.isArray(
+      source.focusAreas,
+    )
+      ? source.focusAreas.map(
+          (item) => ({
+            ...item,
+          }),
+        )
+      : [],
+
+    skillGroups: Array.isArray(
+      source.skillGroups,
+    )
+      ? source.skillGroups.map(
+          (group) => ({
+            ...group,
+
+            skills: Array.isArray(
+              group.skills,
+            )
+              ? group.skills.map(
+                  (skill) => ({
+                    ...skill,
+                  }),
+                )
+              : [],
+          }),
+        )
+      : [],
+
+    experience: Array.isArray(
+      source.experience,
+    )
+      ? source.experience.map(
+          (item) => ({
+            ...item,
+
+            highlightsText:
+              Array.isArray(
+                item.highlights,
+              )
+                ? item.highlights.join(
+                    "\n",
+                  )
+                : "",
+          }),
+        )
+      : [],
+  };
+}
+
+function serializeEditorState(content) {
   return {
     profile: {
       ...content.profile,
@@ -83,18 +147,39 @@ function createEditorState(content) {
     focusAreas:
       content.focusAreas.map(
         (item) => ({
-          ...item,
+          title:
+            item.title?.trim() || "",
+
+          description:
+            item.description?.trim() ||
+            "",
+
+          icon:
+            item.icon?.trim() ||
+            "gamepad",
         }),
       ),
 
     skillGroups:
       content.skillGroups.map(
         (group) => ({
-          ...group,
+          category:
+            group.category?.trim() ||
+            "",
+
+          description:
+            group.description?.trim() ||
+            "",
 
           skills: group.skills.map(
             (skill) => ({
-              ...skill,
+              name:
+                skill.name?.trim() ||
+                "",
+
+              icon:
+                skill.icon?.trim() ||
+                "code",
             }),
           ),
         }),
@@ -102,19 +187,60 @@ function createEditorState(content) {
 
     experience:
       content.experience.map(
-        (item) => ({
+        ({
+          highlightsText,
+          ...item
+        }) => ({
           ...item,
 
-          highlightsText:
-            item.highlights.join("\n"),
+          role:
+            item.role?.trim() || "",
+
+          company:
+            item.company?.trim() ||
+            "",
+
+          period:
+            item.period?.trim() || "",
+
+          description:
+            item.description?.trim() ||
+            "",
+
+          highlights:
+            highlightsText
+              .split("\n")
+              .map((line) =>
+                line.trim(),
+              )
+              .filter(Boolean),
         }),
       ),
   };
 }
 
+function loadWithTimeout(
+  promise,
+  timeoutMilliseconds = 12000,
+) {
+  return Promise.race([
+    promise,
+
+    new Promise((_, reject) => {
+      window.setTimeout(() => {
+        reject(
+          new Error(
+            "Firestore request timed out.",
+          ),
+        );
+      }, timeoutMilliseconds);
+    }),
+  ]);
+}
+
 function SiteContentEditor() {
   const [content, setContent] =
-    useState(
+    useState(() =>
       createEditorState(
         defaultSiteContent,
       ),
@@ -126,35 +252,72 @@ function SiteContentEditor() {
   const [saving, setSaving] =
     useState(false);
 
+  const [
+    mediaUploading,
+    setMediaUploading,
+  ] = useState(false);
+
   const [notice, setNotice] =
     useState(null);
 
   useEffect(() => {
-    const unsubscribe =
-      subscribeToSiteContent(
-        (loadedContent) => {
-          setContent(
-            createEditorState(
-              loadedContent,
-            ),
+    let componentMounted = true;
+
+    const loadContent = async () => {
+      try {
+        setLoading(true);
+
+        const loadedContent =
+          await loadWithTimeout(
+            getSiteContent(),
           );
 
+        if (!componentMounted) {
+          return;
+        }
+
+        setContent(
+          createEditorState(
+            loadedContent,
+          ),
+        );
+      } catch (error) {
+        console.error(
+          "Unable to load site content:",
+          error,
+        );
+
+        if (!componentMounted) {
+          return;
+        }
+
+        setContent(
+          createEditorState(
+            defaultSiteContent,
+          ),
+        );
+
+        setNotice({
+          type: "error",
+
+          message:
+            error?.code ===
+            "permission-denied"
+              ? "Firestore denied access. Check the siteContent Firestore rule."
+              : "Firestore content could not be loaded. Local fallback content is shown, so you can still continue.",
+        });
+      } finally {
+        if (componentMounted) {
           setLoading(false);
-        },
+        }
+      }
+    };
 
-        () => {
-          setLoading(false);
+    loadContent();
 
-          setNotice({
-            type: "error",
-
-            message:
-              "Unable to load site content.",
-          });
-        },
-      );
-
-    return unsubscribe;
+    return () => {
+      componentMounted = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -162,13 +325,16 @@ function SiteContentEditor() {
       return undefined;
     }
 
-    const timeout =
+    const timeoutId =
       window.setTimeout(() => {
         setNotice(null);
-      }, 3500);
+      }, 5000);
 
-    return () =>
-      window.clearTimeout(timeout);
+    return () => {
+      window.clearTimeout(
+        timeoutId,
+      );
+    };
   }, [notice]);
 
   const updateProfile = (
@@ -186,7 +352,7 @@ function SiteContentEditor() {
   };
 
   const updateFocusArea = (
-    index,
+    itemIndex,
     field,
     value,
   ) => {
@@ -195,8 +361,8 @@ function SiteContentEditor() {
 
       focusAreas:
         current.focusAreas.map(
-          (item, itemIndex) =>
-            itemIndex === index
+          (item, index) =>
+            index === itemIndex
               ? {
                   ...item,
                   [field]: value,
@@ -222,14 +388,16 @@ function SiteContentEditor() {
     }));
   };
 
-  const removeFocusArea = (index) => {
+  const removeFocusArea = (
+    itemIndex,
+  ) => {
     setContent((current) => ({
       ...current,
 
       focusAreas:
         current.focusAreas.filter(
-          (_, itemIndex) =>
-            itemIndex !== index,
+          (_, index) =>
+            index !== itemIndex,
         ),
     }));
   };
@@ -296,9 +464,10 @@ function SiteContentEditor() {
 
       skillGroups:
         current.skillGroups.map(
-          (group, index) => {
+          (group, currentIndex) => {
             if (
-              index !== groupIndex
+              currentIndex !==
+              groupIndex
             ) {
               return group;
             }
@@ -307,12 +476,14 @@ function SiteContentEditor() {
               ...group,
 
               skills: group.skills.map(
-                (skill, indexValue) =>
-                  indexValue ===
+                (
+                  skill,
+                  currentSkillIndex,
+                ) =>
+                  currentSkillIndex ===
                   skillIndex
                     ? {
                         ...skill,
-
                         [field]:
                           value,
                       }
@@ -324,7 +495,9 @@ function SiteContentEditor() {
     }));
   };
 
-  const addSkill = (groupIndex) => {
+  const addSkill = (
+    groupIndex,
+  ) => {
     setContent((current) => ({
       ...current,
 
@@ -367,9 +540,9 @@ function SiteContentEditor() {
                     group.skills.filter(
                       (
                         _,
-                        indexValue,
+                        currentSkillIndex,
                       ) =>
-                        indexValue !==
+                        currentSkillIndex !==
                         skillIndex,
                     ),
                 }
@@ -379,7 +552,7 @@ function SiteContentEditor() {
   };
 
   const updateExperience = (
-    index,
+    itemIndex,
     field,
     value,
   ) => {
@@ -388,8 +561,8 @@ function SiteContentEditor() {
 
       experience:
         current.experience.map(
-          (item, itemIndex) =>
-            itemIndex === index
+          (item, index) =>
+            index === itemIndex
               ? {
                   ...item,
                   [field]: value,
@@ -418,55 +591,47 @@ function SiteContentEditor() {
   };
 
   const removeExperience = (
-    index,
+    itemIndex,
   ) => {
     setContent((current) => ({
       ...current,
 
       experience:
         current.experience.filter(
-          (_, itemIndex) =>
-            itemIndex !== index,
+          (_, index) =>
+            index !== itemIndex,
         ),
     }));
   };
 
   const handleSave = async () => {
+    if (mediaUploading) {
+      setNotice({
+        type: "error",
+
+        message:
+          "Please wait for all media uploads to finish.",
+      });
+
+      return;
+    }
+
     try {
       setSaving(true);
 
-      const payload = {
-        profile: {
-          ...content.profile,
-        },
-
-        focusAreas:
-          content.focusAreas,
-
-        skillGroups:
-          content.skillGroups,
-
-        experience:
-          content.experience.map(
-            ({
-              highlightsText,
-              ...item
-            }) => ({
-              ...item,
-
-              highlights:
-                highlightsText
-                  .split("\n")
-                  .map((line) =>
-                    line.trim(),
-                  )
-                  .filter(Boolean),
-            }),
-          ),
-      };
+      const payload =
+        serializeEditorState(
+          content,
+        );
 
       await saveSiteContent(
         payload,
+      );
+
+      setContent(
+        createEditorState(
+          payload,
+        ),
       );
 
       setNotice({
@@ -477,7 +642,7 @@ function SiteContentEditor() {
       });
     } catch (error) {
       console.error(
-        "Content save failed:",
+        "Unable to save portfolio content:",
         error,
       );
 
@@ -487,7 +652,7 @@ function SiteContentEditor() {
         message:
           error?.code ===
           "permission-denied"
-            ? "Firestore denied this update. Check your admin UID and rules."
+            ? "Firestore denied this update. Check your admin UID and siteContent security rule."
             : "Unable to save portfolio content.",
       });
     } finally {
@@ -497,17 +662,20 @@ function SiteContentEditor() {
 
   if (loading) {
     return (
-      <div className="grid min-h-screen place-items-center bg-ink-950">
+      <div className="grid min-h-screen place-items-center bg-ink-950 px-4 text-slate-100">
         <div className="text-center">
           <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-white/10 border-t-brand-400" />
 
-          <p className="mt-4 text-sm text-slate-400">
+          <p className="mt-5 text-sm text-slate-400">
             Loading portfolio content...
           </p>
         </div>
       </div>
     );
   }
+
+  const editorDisabled =
+    saving || mediaUploading;
 
   return (
     <div className="min-h-screen bg-ink-950 text-slate-100">
@@ -523,10 +691,10 @@ function SiteContentEditor() {
             </h1>
           </div>
 
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             <Link
               to="/admin"
-              className="focus-ring inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-semibold text-slate-300"
+              className="focus-ring inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-semibold text-slate-300 transition hover:border-brand-400/30 hover:text-brand-300"
             >
               <FiArrowLeft />
 
@@ -536,18 +704,20 @@ function SiteContentEditor() {
             <button
               type="button"
               onClick={handleSave}
-              disabled={saving}
-              className="focus-ring inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-400 to-accent-500 px-5 py-2.5 font-semibold text-ink-950 disabled:opacity-50"
+              disabled={editorDisabled}
+              className="focus-ring inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-400 to-accent-500 px-5 py-2.5 font-semibold text-ink-950 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {saving ? (
+              {editorDisabled ? (
                 <span className="h-5 w-5 animate-spin rounded-full border-2 border-ink-950/25 border-t-ink-950" />
               ) : (
                 <FiSave />
               )}
 
-              {saving
-                ? "Saving..."
-                : "Save Content"}
+              {mediaUploading
+                ? "Uploading..."
+                : saving
+                  ? "Saving..."
+                  : "Save Content"}
             </button>
           </div>
         </div>
@@ -556,7 +726,7 @@ function SiteContentEditor() {
       <main className="container-shell space-y-8 py-8">
         {notice && (
           <div
-            className={`flex items-start gap-3 rounded-2xl border p-4 text-sm ${
+            className={`flex items-start gap-3 rounded-2xl border p-4 text-sm leading-6 ${
               notice.type === "success"
                 ? "border-emerald-400/20 bg-emerald-400/[0.07] text-emerald-200"
                 : "border-red-400/20 bg-red-400/[0.07] text-red-200"
@@ -569,7 +739,9 @@ function SiteContentEditor() {
               <FiXCircle className="mt-0.5 shrink-0 text-lg" />
             )}
 
-            {notice.message}
+            <span>
+              {notice.message}
+            </span>
           </div>
         )}
 
@@ -585,7 +757,9 @@ function SiteContentEditor() {
           <div className="grid gap-5 md:grid-cols-2">
             <Field
               label="Full name"
-              value={content.profile.name}
+              value={
+                content.profile.name
+              }
               onChange={(value) =>
                 updateProfile(
                   "name",
@@ -610,7 +784,9 @@ function SiteContentEditor() {
 
             <Field
               label="Professional role"
-              value={content.profile.role}
+              value={
+                content.profile.role
+              }
               onChange={(value) =>
                 updateProfile(
                   "role",
@@ -696,7 +872,9 @@ function SiteContentEditor() {
             <Field
               label="Email"
               type="email"
-              value={content.profile.email}
+              value={
+                content.profile.email
+              }
               onChange={(value) =>
                 updateProfile(
                   "email",
@@ -735,7 +913,7 @@ function SiteContentEditor() {
 
             <div className="md:col-span-2">
               <Field
-                label="Resume URL"
+                label="Fallback resume URL"
                 type="url"
                 value={
                   content.profile.resumeUrl
@@ -772,12 +950,39 @@ function SiteContentEditor() {
                 Available for opportunities
               </span>
 
-              <span className="mt-1 block text-sm text-slate-500">
-                Show availability status in
-                the portfolio hero section.
+              <span className="mt-1 block text-sm leading-6 text-slate-500">
+                Show availability status
+                in the portfolio hero.
               </span>
             </span>
           </label>
+
+          <ProfileMediaUploader
+            avatar={
+              content.profile.avatar
+            }
+            resumeFile={
+              content.profile.resumeFile
+            }
+            disabled={saving}
+            onUploadingChange={
+              setMediaUploading
+            }
+            onAvatarChange={(avatar) =>
+              updateProfile(
+                "avatar",
+                avatar,
+              )
+            }
+            onResumeChange={(
+              resumeFile,
+            ) =>
+              updateProfile(
+                "resumeFile",
+                resumeFile,
+              )
+            }
+          />
         </section>
 
         <section className="glass-panel rounded-3xl p-6 sm:p-8">
@@ -881,41 +1086,42 @@ function SiteContentEditor() {
 
           <div className="space-y-6">
             {content.skillGroups.map(
-              (group, groupIndex) => (
+              (
+                group,
+                groupIndex,
+              ) => (
                 <article
                   key={groupIndex}
                   className="rounded-2xl border border-white/10 bg-white/[0.025] p-5"
                 >
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="grid flex-1 gap-4 md:grid-cols-2">
-                      <Field
-                        label="Group name"
-                        value={
-                          group.category
-                        }
-                        onChange={(value) =>
-                          updateSkillGroup(
-                            groupIndex,
-                            "category",
-                            value,
-                          )
-                        }
-                      />
+                  <div className="grid gap-4 md:grid-cols-[1fr_1fr_auto]">
+                    <Field
+                      label="Group name"
+                      value={
+                        group.category
+                      }
+                      onChange={(value) =>
+                        updateSkillGroup(
+                          groupIndex,
+                          "category",
+                          value,
+                        )
+                      }
+                    />
 
-                      <Field
-                        label="Description"
-                        value={
-                          group.description
-                        }
-                        onChange={(value) =>
-                          updateSkillGroup(
-                            groupIndex,
-                            "description",
-                            value,
-                          )
-                        }
-                      />
-                    </div>
+                    <Field
+                      label="Description"
+                      value={
+                        group.description
+                      }
+                      onChange={(value) =>
+                        updateSkillGroup(
+                          groupIndex,
+                          "description",
+                          value,
+                        )
+                      }
+                    />
 
                     <button
                       type="button"
@@ -1052,7 +1258,9 @@ function SiteContentEditor() {
 
                     <Field
                       label="Company"
-                      value={item.company}
+                      value={
+                        item.company
+                      }
                       onChange={(value) =>
                         updateExperience(
                           index,
@@ -1135,12 +1343,20 @@ function SiteContentEditor() {
           <button
             type="button"
             onClick={handleSave}
-            disabled={saving}
-            className="focus-ring inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-400 to-accent-500 px-7 py-3.5 font-semibold text-ink-950 disabled:opacity-50"
+            disabled={editorDisabled}
+            className="focus-ring inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-400 to-accent-500 px-7 py-3.5 font-semibold text-ink-950 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <FiSave />
+            {editorDisabled ? (
+              <span className="h-5 w-5 animate-spin rounded-full border-2 border-ink-950/25 border-t-ink-950" />
+            ) : (
+              <FiSave />
+            )}
 
-            Save All Content
+            {mediaUploading
+              ? "Uploading..."
+              : saving
+                ? "Saving..."
+                : "Save All Content"}
           </button>
         </div>
       </main>

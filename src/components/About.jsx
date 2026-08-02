@@ -29,6 +29,10 @@ function About() {
     profile,
     focusAreas,
   } = useSiteContent();
+
+  const avatarUrl =
+  profile.avatar?.url || "";
+
   return (
     <section
       id="about"
@@ -63,9 +67,17 @@ function About() {
             className="glass-panel rounded-3xl p-6 sm:p-8"
           >
             <div className="mb-6 flex items-center gap-4">
-              <div className="grid h-14 w-14 place-items-center rounded-2xl border border-brand-400/30 bg-brand-400/10 font-display text-lg font-bold text-brand-300">
-                {profile.initials}
-              </div>
+     <div className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-2xl border border-brand-400/30 bg-brand-400/10 font-display text-lg font-bold text-brand-300">
+  {avatarUrl ? (
+    <img
+      src={avatarUrl}
+      alt={profile.name}
+      className="h-full w-full object-cover"
+    />
+  ) : (
+    profile.initials
+  )}
+</div>
 
               <div>
                 <h3 className="font-display text-xl font-semibold text-white">

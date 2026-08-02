@@ -7,6 +7,7 @@ import {
 import AdminDashboard from "./admin/AdminDashboard";
 import AdminLogin from "./admin/AdminLogin";
 import ProtectedRoute from "./admin/ProtectedRoute";
+import SiteContentEditor from "./admin/SiteContentEditor";
 
 import About from "./components/About";
 import BackgroundEffects from "./components/BackgroundEffects";
@@ -15,15 +16,18 @@ import Experience from "./components/Experience";
 import Footer from "./components/Footer";
 import Hero from "./components/Hero";
 import Navbar from "./components/Navbar";
+import PortfolioSeo from "./components/PortfolioSeo";
 import Projects from "./components/Projects";
 import ScrollToTop from "./components/ScrollToTop";
 import Skills from "./components/Skills";
-import SiteContentEditor from "./admin/SiteContentEditor";
+
 import SiteContentProvider from "./context/SiteContentProvider";
 
 function PortfolioWebsite() {
   return (
     <SiteContentProvider>
+      <PortfolioSeo />
+
       <div className="min-h-screen overflow-x-hidden bg-ink-950 text-slate-100">
         <BackgroundEffects />
 
@@ -31,10 +35,15 @@ function PortfolioWebsite() {
 
         <main className="relative z-10">
           <Hero />
+
           <About />
+
           <Skills />
+
           <Projects />
+
           <Experience />
+
           <Contact />
         </main>
 
@@ -67,14 +76,15 @@ function App() {
           </ProtectedRoute>
         }
       />
+
       <Route
-  path="/admin/content"
-  element={
-    <ProtectedRoute>
-      <SiteContentEditor />
-    </ProtectedRoute>
-  }
-/>
+        path="/admin/content"
+        element={
+          <ProtectedRoute>
+            <SiteContentEditor />
+          </ProtectedRoute>
+        }
+      />
 
       <Route
         path="*"
