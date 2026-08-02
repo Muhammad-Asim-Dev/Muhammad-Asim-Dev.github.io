@@ -18,6 +18,8 @@ concurrency:
 
 jobs:
   deploy:
+    name: Build and Deploy Portfolio
+
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -37,17 +39,17 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-  - name: Build portfolio
-  env:
-    VITE_CLOUDINARY_CLOUD_NAME: ${{ vars.VITE_CLOUDINARY_CLOUD_NAME }}
-    VITE_CLOUDINARY_UPLOAD_PRESET: ${{ vars.VITE_CLOUDINARY_UPLOAD_PRESET }}
-    VITE_CLOUDINARY_DOCUMENT_PRESET: ${{ vars.VITE_CLOUDINARY_DOCUMENT_PRESET }}
-  run: npm run build
+      - name: Build production portfolio
+        env:
+          VITE_CLOUDINARY_CLOUD_NAME: ${{ vars.VITE_CLOUDINARY_CLOUD_NAME }}
+          VITE_CLOUDINARY_UPLOAD_PRESET: ${{ vars.VITE_CLOUDINARY_UPLOAD_PRESET }}
+          VITE_CLOUDINARY_DOCUMENT_PRESET: ${{ vars.VITE_CLOUDINARY_DOCUMENT_PRESET }}
+        run: npm run build
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
 
-      - name: Upload portfolio build
+      - name: Upload production build
         uses: actions/upload-pages-artifact@v5
         with:
           path: ./dist
