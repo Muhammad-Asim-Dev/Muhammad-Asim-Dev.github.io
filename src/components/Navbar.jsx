@@ -13,27 +13,24 @@ import {
   FiX,
 } from "react-icons/fi";
 
-// import {
-//   navigation,
-//   profile,
-// } from "../data/portfolioData";
-
-import {
-  navigation,
-} from "../data/portfolioData";
-
 import useSiteContent from "../hooks/useSiteContent";
 
 function Navbar() {
-
-  const { profile } =
-  useSiteContent();
+  const {
+    navigation,
+    profile,
+  } = useSiteContent();
 
   const [menuOpen, setMenuOpen] =
     useState(false);
 
   const [scrolled, setScrolled] =
     useState(false);
+
+  const navigationItems =
+    Array.isArray(navigation)
+      ? navigation
+      : [];
 
   useEffect(() => {
     const handleScroll = () => {
@@ -116,8 +113,18 @@ function Navbar() {
           className="focus-ring flex items-center gap-3 rounded-lg text-left"
           aria-label={`${profile.name} home`}
         >
-          <span className="grid h-10 w-10 place-items-center rounded-xl border border-brand-400/30 bg-brand-400/10 font-display text-sm font-bold text-brand-300">
-            {profile.initials}
+          <span className="grid h-10 w-10 place-items-center overflow-hidden rounded-xl border border-brand-400/30 bg-brand-400/10 font-display text-sm font-bold text-brand-300">
+            {profile.avatar?.url ? (
+              <img
+                src={
+                  profile.avatar.url
+                }
+                alt=""
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              profile.initials
+            )}
           </span>
 
           <span className="hidden font-display text-sm font-semibold tracking-wide text-white sm:block">
@@ -126,29 +133,33 @@ function Navbar() {
         </button>
 
         <div className="hidden items-center gap-7 md:flex">
-          {navigation.map((item) => (
-            <button
-              key={item.href}
-              type="button"
-              onClick={() =>
-                scrollToSection(
-                  item.href,
-                )
-              }
-              className="focus-ring rounded-md text-sm font-medium text-slate-300 transition hover:text-brand-300"
-            >
-              {item.label}
-            </button>
-          ))}
+          {navigationItems.map(
+            (item) => (
+              <button
+                key={`${item.label}-${item.href}`}
+                type="button"
+                onClick={() =>
+                  scrollToSection(
+                    item.href,
+                  )
+                }
+                className="focus-ring rounded-md text-sm font-medium text-slate-300 transition hover:text-brand-300"
+              >
+                {item.label}
+              </button>
+            ),
+          )}
 
-          <a
-            href={profile.github}
-            target="_blank"
-            rel="noreferrer"
-            className="focus-ring rounded-xl border border-brand-400/35 bg-brand-400/10 px-4 py-2 text-sm font-semibold text-brand-300 transition hover:border-brand-300 hover:bg-brand-400/15"
-          >
-            GitHub
-          </a>
+          {profile.github && (
+            <a
+              href={profile.github}
+              target="_blank"
+              rel="noreferrer"
+              className="focus-ring rounded-xl border border-brand-400/35 bg-brand-400/10 px-4 py-2 text-sm font-semibold text-brand-300 transition hover:border-brand-300 hover:bg-brand-400/15"
+            >
+              GitHub
+            </a>
+          )}
         </div>
 
         <button
@@ -193,10 +204,10 @@ function Navbar() {
             className="border-t border-white/10 bg-ink-950/98 px-4 pb-6 pt-4 backdrop-blur-xl md:hidden"
           >
             <div className="container-shell flex flex-col gap-2">
-              {navigation.map(
+              {navigationItems.map(
                 (item) => (
                   <button
-                    key={item.href}
+                    key={`${item.label}-${item.href}`}
                     type="button"
                     onClick={() =>
                       scrollToSection(
@@ -210,17 +221,19 @@ function Navbar() {
                 ),
               )}
 
-              <a
-                href={profile.github}
-                target="_blank"
-                rel="noreferrer"
-                onClick={() => {
-                  setMenuOpen(false);
-                }}
-                className="focus-ring mt-2 rounded-xl bg-brand-400 px-4 py-3 text-center font-semibold text-ink-950"
-              >
-                Open GitHub
-              </a>
+              {profile.github && (
+                <a
+                  href={profile.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={() => {
+                    setMenuOpen(false);
+                  }}
+                  className="focus-ring mt-2 rounded-xl bg-brand-400 px-4 py-3 text-center font-semibold text-ink-950"
+                >
+                  Open GitHub
+                </a>
+              )}
             </div>
           </motion.div>
         )}

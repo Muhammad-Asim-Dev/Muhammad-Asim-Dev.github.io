@@ -11,6 +11,7 @@ import { db } from "./firebase";
 import {
   experience as fallbackExperience,
   focusAreas as fallbackFocusAreas,
+  navigation as fallbackNavigation,
   profile as fallbackProfile,
   skillGroups as fallbackSkillGroups,
 } from "../data/portfolioData";
@@ -35,6 +36,27 @@ function cleanStringArray(value) {
   return value
     .map((item) => cleanText(item))
     .filter(Boolean);
+}
+
+function normalizeWebUrl(value) {
+  const url = cleanText(value);
+
+  if (!url) {
+    return "";
+  }
+
+  if (
+    url.startsWith("/") ||
+    /^https?:\/\//i.test(url)
+  ) {
+    return url;
+  }
+
+  if (url.startsWith("www.")) {
+    return `https://${url}`;
+  }
+
+  return url;
 }
 
 function normalizeMediaAsset(asset) {
@@ -68,7 +90,10 @@ function normalizeMediaAsset(asset) {
   }
 
   const width = Number(asset.width);
-  const height = Number(asset.height);
+  const height = Number(
+    asset.height,
+  );
+
   const bytes = Number(asset.bytes);
 
   return {
@@ -104,24 +129,40 @@ function normalizeMediaAsset(asset) {
   };
 }
 
+function createFallbackNavigation() {
+  if (!Array.isArray(fallbackNavigation)) {
+    return [];
+  }
+
+  return fallbackNavigation
+    .map((item) => ({
+      label: cleanText(item.label),
+      href: cleanText(item.href),
+    }))
+    .filter(
+      (item) =>
+        item.label && item.href,
+    );
+}
+
 function createFallbackFocusAreas() {
   if (!Array.isArray(fallbackFocusAreas)) {
     return [];
   }
 
-  return fallbackFocusAreas.map(
-    (item) => ({
-      title: cleanText(item?.title),
+  return fallbackFocusAreas
+    .map((item) => ({
+      title: cleanText(item.title),
 
       description: cleanText(
-        item?.description,
+        item.description,
       ),
 
       icon:
-        cleanText(item?.icon) ||
+        cleanText(item.icon) ||
         "gamepad",
-    }),
-  );
+    }))
+    .filter((item) => item.title);
 }
 
 function createFallbackSkillGroups() {
@@ -129,34 +170,38 @@ function createFallbackSkillGroups() {
     return [];
   }
 
-  return fallbackSkillGroups.map(
-    (group) => ({
+  return fallbackSkillGroups
+    .map((group) => ({
       category: cleanText(
-        group?.category,
+        group.category,
       ),
 
       description: cleanText(
-        group?.description,
+        group.description,
       ),
 
       skills: Array.isArray(
-        group?.skills,
+        group.skills,
       )
-        ? group.skills.map(
-            (skill) => ({
+        ? group.skills
+            .map((skill) => ({
               name: cleanText(
-                skill?.name,
+                skill.name,
               ),
 
               icon:
                 cleanText(
-                  skill?.icon,
+                  skill.icon,
                 ) || "code",
-            }),
-          )
+            }))
+            .filter(
+              (skill) => skill.name,
+            )
         : [],
-    }),
-  );
+    }))
+    .filter(
+      (group) => group.category,
+    );
 }
 
 function createFallbackExperience() {
@@ -164,87 +209,94 @@ function createFallbackExperience() {
     return [];
   }
 
-  return fallbackExperience.map(
-    (item) => ({
-      role: cleanText(item?.role),
+  return fallbackExperience
+    .map((item) => ({
+      role: cleanText(item.role),
 
       company: cleanText(
-        item?.company,
+        item.company,
       ),
 
       period: cleanText(
-        item?.period,
+        item.period,
       ),
 
       description: cleanText(
-        item?.description,
+        item.description,
       ),
 
-      highlights: cleanStringArray(
-        item?.highlights,
-      ),
-    }),
-  );
+      highlights:
+        cleanStringArray(
+          item.highlights,
+        ),
+    }))
+    .filter((item) => item.role);
 }
 
 export const defaultSiteContent = {
   profile: {
     name:
-      cleanText(fallbackProfile?.name) ||
-      "Muhammad Asim",
+      cleanText(
+        fallbackProfile.name,
+      ) || "Muhammad Asim",
 
     initials:
       cleanText(
-        fallbackProfile?.initials,
+        fallbackProfile.initials,
       ) || "MA",
 
     role:
-      cleanText(fallbackProfile?.role) ||
+      cleanText(
+        fallbackProfile.role,
+      ) ||
       "Unity Game Developer",
 
     eyebrow: cleanText(
-      fallbackProfile?.eyebrow,
+      fallbackProfile.eyebrow,
     ),
 
     tagline: cleanText(
-      fallbackProfile?.tagline,
+      fallbackProfile.tagline,
     ),
 
     description: cleanText(
-      fallbackProfile?.description,
+      fallbackProfile.description,
     ),
 
     about: cleanText(
-      fallbackProfile?.about,
+      fallbackProfile.about,
     ),
 
-    location: cleanText(
-      fallbackProfile?.location,
+    github: normalizeWebUrl(
+      fallbackProfile.github,
+    ),
+
+    linkedin: normalizeWebUrl(
+      fallbackProfile.linkedin,
     ),
 
     email: cleanText(
-      fallbackProfile?.email,
+      fallbackProfile.email,
     ),
 
-    github: cleanText(
-      fallbackProfile?.github,
+    location: cleanText(
+      fallbackProfile.location,
     ),
 
-    linkedin: cleanText(
-      fallbackProfile?.linkedin,
-    ),
-
-    resumeUrl: cleanText(
-      fallbackProfile?.resumeUrl,
+    resumeUrl: normalizeWebUrl(
+      fallbackProfile.resumeUrl,
     ),
 
     availableForWork: Boolean(
-      fallbackProfile?.availableForWork,
+      fallbackProfile.availableForWork,
     ),
 
     avatar: null,
     resumeFile: null,
   },
+
+  navigation:
+    createFallbackNavigation(),
 
   focusAreas:
     createFallbackFocusAreas(),
@@ -257,7 +309,11 @@ export const defaultSiteContent = {
 };
 
 function normalizeProfile(value) {
-  const profile = value || {};
+  const profile =
+    value &&
+    typeof value === "object"
+      ? value
+      : {};
 
   return {
     name:
@@ -266,7 +322,8 @@ function normalizeProfile(value) {
 
     initials:
       cleanText(profile.initials) ||
-      defaultSiteContent.profile.initials,
+      defaultSiteContent.profile
+        .initials,
 
     role:
       cleanText(profile.role) ||
@@ -288,23 +345,23 @@ function normalizeProfile(value) {
       profile.about,
     ),
 
-    location: cleanText(
-      profile.location,
+    github: normalizeWebUrl(
+      profile.github,
+    ),
+
+    linkedin: normalizeWebUrl(
+      profile.linkedin,
     ),
 
     email: cleanText(
       profile.email,
     ),
 
-    github: cleanText(
-      profile.github,
+    location: cleanText(
+      profile.location,
     ),
 
-    linkedin: cleanText(
-      profile.linkedin,
-    ),
-
-    resumeUrl: cleanText(
+    resumeUrl: normalizeWebUrl(
       profile.resumeUrl,
     ),
 
@@ -316,10 +373,27 @@ function normalizeProfile(value) {
       profile.avatar,
     ),
 
-    resumeFile: normalizeMediaAsset(
-      profile.resumeFile,
-    ),
+    resumeFile:
+      normalizeMediaAsset(
+        profile.resumeFile,
+      ),
   };
+}
+
+function normalizeNavigation(value) {
+  if (!Array.isArray(value)) {
+    return defaultSiteContent.navigation;
+  }
+
+  return value
+    .map((item) => ({
+      label: cleanText(item?.label),
+      href: cleanText(item?.href),
+    }))
+    .filter(
+      (item) =>
+        item.label && item.href,
+    );
 }
 
 function normalizeFocusAreas(value) {
@@ -376,7 +450,9 @@ function normalizeSkillGroups(value) {
             )
         : [],
     }))
-    .filter((group) => group.category);
+    .filter(
+      (group) => group.category,
+    );
 }
 
 function normalizeExperience(value) {
@@ -400,9 +476,10 @@ function normalizeExperience(value) {
         item?.description,
       ),
 
-      highlights: cleanStringArray(
-        item?.highlights,
-      ),
+      highlights:
+        cleanStringArray(
+          item?.highlights,
+        ),
     }))
     .filter((item) => item.role);
 }
@@ -410,24 +487,36 @@ function normalizeExperience(value) {
 export function normalizeSiteContent(
   value,
 ) {
-  const content = value || {};
+  const content =
+    value &&
+    typeof value === "object"
+      ? value
+      : {};
 
   return {
     profile: normalizeProfile(
       content.profile,
     ),
 
-    focusAreas: normalizeFocusAreas(
-      content.focusAreas,
-    ),
+    navigation:
+      normalizeNavigation(
+        content.navigation,
+      ),
 
-    skillGroups: normalizeSkillGroups(
-      content.skillGroups,
-    ),
+    focusAreas:
+      normalizeFocusAreas(
+        content.focusAreas,
+      ),
 
-    experience: normalizeExperience(
-      content.experience,
-    ),
+    skillGroups:
+      normalizeSkillGroups(
+        content.skillGroups,
+      ),
+
+    experience:
+      normalizeExperience(
+        content.experience,
+      ),
   };
 }
 
@@ -490,15 +579,40 @@ export function subscribeToSiteContent(
 export async function saveSiteContent(
   content,
 ) {
+  const currentSnapshot =
+    await getDoc(
+      siteContentReference,
+    );
+
+  const currentContent =
+    currentSnapshot.exists()
+      ? currentSnapshot.data()
+      : {};
+
+  const mergedContent = {
+    ...currentContent,
+    ...content,
+
+    profile: {
+      ...(currentContent.profile ||
+        {}),
+
+      ...(content.profile || {}),
+    },
+  };
+
   const normalizedContent =
-    normalizeSiteContent(content);
+    normalizeSiteContent(
+      mergedContent,
+    );
 
   await setDoc(
     siteContentReference,
 
     {
       ...normalizedContent,
-      updatedAt: serverTimestamp(),
+      updatedAt:
+        serverTimestamp(),
     },
 
     {

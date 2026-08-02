@@ -6,6 +6,7 @@ import {
 import AdminDashboard from "./admin/AdminDashboard";
 import AdminLogin from "./admin/AdminLogin";
 import BackupManager from "./admin/BackupManager";
+import PortfolioDataImporter from "./admin/PortfolioDataImporter";
 import ProtectedRoute from "./admin/ProtectedRoute";
 import SiteContentEditor from "./admin/SiteContentEditor";
 
@@ -83,6 +84,15 @@ function App() {
         element={
           <ProtectedRoute>
             <SiteContentEditor />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/admin/import"
+        element={
+          <ProtectedRoute>
+            <PortfolioDataImporter />
           </ProtectedRoute>
         }
       />
