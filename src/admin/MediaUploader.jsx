@@ -5,7 +5,10 @@ import {
 
 import {
   FiAlertCircle,
+  FiArrowLeft,
+  FiArrowRight,
   FiImage,
+  FiMove,
   FiPlus,
   FiTrash2,
   FiUploadCloud,
@@ -28,6 +31,13 @@ function formatFileSize(bytes) {
   return `${megabytes.toFixed(2)} MB`;
 }
 
+function isImageFile(file) {
+  return (
+    file instanceof File &&
+    file.type.startsWith("image/")
+  );
+}
+
 function UploadProgress({
   label,
   progress,
@@ -35,11 +45,11 @@ function UploadProgress({
   return (
     <div className="rounded-xl border border-brand-400/20 bg-brand-400/[0.06] p-4">
       <div className="flex items-center justify-between gap-3 text-sm">
-        <span className="text-slate-300">
+        <span className="truncate text-slate-300">
           {label}
         </span>
 
-        <span className="font-semibold text-brand-300">
+        <span className="shrink-0 font-semibold text-brand-300">
           {progress}%
         </span>
       </div>
@@ -95,33 +105,52 @@ function MediaUploader({
     setCurrentScreenshot,
   ] = useState("");
 
+  const [
+    coverDragActive,
+    setCoverDragActive,
+  ] = useState(false);
+
+  const [
+    screenshotsDragActive,
+    setScreenshotsDragActive,
+  ] = useState(false);
+
+  const [
+    draggedScreenshotIndex,
+    setDraggedScreenshotIndex,
+  ] = useState(null);
+
+  const [
+    screenshotDropIndex,
+    setScreenshotDropIndex,
+  ] = useState(null);
+
   const [error, setError] =
     useState("");
 
-  const updateUploadingState = (
-    coverState,
-    screenshotState,
+  const setParentUploading = (
+    uploading,
   ) => {
     if (
       typeof onUploadingChange ===
       "function"
     ) {
-      onUploadingChange(
-        coverState ||
-          screenshotState,
-      );
+      onUploadingChange(uploading);
     }
   };
 
-  const handleCoverUpload = async (
-    event,
+  const uploadCoverFile = async (
+    file,
   ) => {
-    const file =
-      event.target.files?.[0];
-
-    event.target.value = "";
-
     if (!file) {
+      return;
+    }
+
+    if (!isImageFile(file)) {
+      setError(
+        "Please drop a valid image file.",
+      );
+
       return;
     }
 
@@ -129,11 +158,7 @@ function MediaUploader({
       setError("");
       setCoverUploading(true);
       setCoverProgress(0);
-
-      updateUploadingState(
-        true,
-        screenshotsUploading,
-      );
+      setParentUploading(true);
 
       const uploadedImage =
         await uploadImage(file, {
@@ -160,26 +185,22 @@ function MediaUploader({
     } finally {
       setCoverUploading(false);
       setCoverProgress(0);
-
-      updateUploadingState(
-        false,
-        screenshotsUploading,
-      );
+      setParentUploading(false);
     }
   };
 
-  const handleScreenshotsUpload =
-    async (event) => {
-      const selectedFiles =
+  const uploadScreenshotFiles =
+    async (selectedFiles) => {
+      const imageFiles =
         Array.from(
-          event.target.files || [],
+          selectedFiles || [],
+        ).filter(isImageFile);
+
+      if (imageFiles.length === 0) {
+        setError(
+          "Please select valid image files.",
         );
 
-      event.target.value = "";
-
-      if (
-        selectedFiles.length === 0
-      ) {
         return;
       }
 
@@ -196,13 +217,13 @@ function MediaUploader({
       }
 
       const filesToUpload =
-        selectedFiles.slice(
+        imageFiles.slice(
           0,
           remainingSlots,
         );
 
       if (
-        selectedFiles.length >
+        imageFiles.length >
         remainingSlots
       ) {
         setError(
@@ -212,18 +233,16 @@ function MediaUploader({
         setError("");
       }
 
+      let updatedScreenshots = [
+        ...screenshots,
+      ];
+
       try {
         setScreenshotsUploading(
           true,
         );
 
-        updateUploadingState(
-          coverUploading,
-          true,
-        );
-
-        const uploadedScreenshots =
-          [];
+        setParentUploading(true);
 
         for (
           let index = 0;
@@ -249,15 +268,21 @@ function MediaUploader({
                 setScreenshotProgress,
             });
 
-          uploadedScreenshots.push(
+          updatedScreenshots = [
+            ...updatedScreenshots,
             uploadedImage,
+          ];
+
+          /*
+           * Update after each successful
+           * upload. If a later file fails,
+           * successful uploads remain in
+           * the form.
+           */
+          onScreenshotsChange(
+            updatedScreenshots,
           );
         }
-
-        onScreenshotsChange([
-          ...screenshots,
-          ...uploadedScreenshots,
-        ]);
       } catch (uploadError) {
         console.error(
           "Screenshot upload failed:",
@@ -275,13 +300,81 @@ function MediaUploader({
 
         setScreenshotProgress(0);
         setCurrentScreenshot("");
-
-        updateUploadingState(
-          coverUploading,
-          false,
-        );
+        setParentUploading(false);
       }
     };
+
+  const handleCoverInputChange = (
+    event,
+  ) => {
+    const file =
+      event.target.files?.[0];
+
+    event.target.value = "";
+
+    uploadCoverFile(file);
+  };
+
+  const handleScreenshotsInputChange =
+    (event) => {
+      const files =
+        event.target.files;
+
+      event.target.value = "";
+
+      uploadScreenshotFiles(files);
+    };
+
+  const preventFileDragDefaults = (
+    event,
+  ) => {
+    event.preventDefault();
+    event.stopPropagation();
+  };
+
+  const handleCoverDrop = (
+    event,
+  ) => {
+    preventFileDragDefaults(event);
+    setCoverDragActive(false);
+
+    if (
+      disabled ||
+      coverUploading ||
+      screenshotsUploading
+    ) {
+      return;
+    }
+
+    const imageFile =
+      Array.from(
+        event.dataTransfer.files ||
+          [],
+      ).find(isImageFile);
+
+    uploadCoverFile(imageFile);
+  };
+
+  const handleScreenshotsDrop = (
+    event,
+  ) => {
+    preventFileDragDefaults(event);
+    setScreenshotsDragActive(
+      false,
+    );
+
+    if (
+      disabled ||
+      coverUploading ||
+      screenshotsUploading
+    ) {
+      return;
+    }
+
+    uploadScreenshotFiles(
+      event.dataTransfer.files,
+    );
+  };
 
   const removeScreenshot = (
     screenshotIndex,
@@ -295,6 +388,89 @@ function MediaUploader({
     onScreenshotsChange(
       updatedScreenshots,
     );
+  };
+
+  const moveScreenshot = (
+    fromIndex,
+    toIndex,
+  ) => {
+    if (
+      fromIndex === toIndex ||
+      fromIndex < 0 ||
+      toIndex < 0 ||
+      fromIndex >=
+        screenshots.length ||
+      toIndex >= screenshots.length
+    ) {
+      return;
+    }
+
+    const reorderedScreenshots = [
+      ...screenshots,
+    ];
+
+    const [movedScreenshot] =
+      reorderedScreenshots.splice(
+        fromIndex,
+        1,
+      );
+
+    reorderedScreenshots.splice(
+      toIndex,
+      0,
+      movedScreenshot,
+    );
+
+    onScreenshotsChange(
+      reorderedScreenshots,
+    );
+  };
+
+  const handleScreenshotDragStart = (
+    event,
+    screenshotIndex,
+  ) => {
+    setDraggedScreenshotIndex(
+      screenshotIndex,
+    );
+
+    event.dataTransfer.effectAllowed =
+      "move";
+
+    event.dataTransfer.setData(
+      "text/plain",
+      String(screenshotIndex),
+    );
+  };
+
+  const handleScreenshotCardDrop = (
+    event,
+    targetIndex,
+  ) => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    const transferredIndex =
+      Number(
+        event.dataTransfer.getData(
+          "text/plain",
+        ),
+      );
+
+    const sourceIndex =
+      Number.isInteger(
+        draggedScreenshotIndex,
+      )
+        ? draggedScreenshotIndex
+        : transferredIndex;
+
+    moveScreenshot(
+      sourceIndex,
+      targetIndex,
+    );
+
+    setDraggedScreenshotIndex(null);
+    setScreenshotDropIndex(null);
   };
 
   const uploadDisabled =
@@ -328,7 +504,9 @@ function MediaUploader({
           ref={coverInputRef}
           type="file"
           accept="image/jpeg,image/png,image/webp,image/gif"
-          onChange={handleCoverUpload}
+          onChange={
+            handleCoverInputChange
+          }
           disabled={uploadDisabled}
           className="hidden"
         />
@@ -342,13 +520,54 @@ function MediaUploader({
 
         {!coverUploading &&
           coverImage?.url && (
-            <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
-              <div className="aspect-video overflow-hidden bg-ink-900">
+            <div
+              onDragEnter={(event) => {
+                preventFileDragDefaults(
+                  event,
+                );
+
+                setCoverDragActive(
+                  true,
+                );
+              }}
+              onDragOver={
+                preventFileDragDefaults
+              }
+              onDragLeave={(event) => {
+                preventFileDragDefaults(
+                  event,
+                );
+
+                setCoverDragActive(
+                  false,
+                );
+              }}
+              onDrop={handleCoverDrop}
+              className={`overflow-hidden rounded-2xl border bg-white/[0.03] transition ${
+                coverDragActive
+                  ? "border-brand-300 ring-2 ring-brand-400/20"
+                  : "border-white/10"
+              }`}
+            >
+              <div className="relative aspect-video overflow-hidden bg-ink-900">
                 <img
                   src={coverImage.url}
                   alt="Project cover preview"
                   className="h-full w-full object-cover"
                 />
+
+                {coverDragActive && (
+                  <div className="absolute inset-0 grid place-items-center bg-ink-950/85 p-6 text-center backdrop-blur-sm">
+                    <div>
+                      <FiUploadCloud className="mx-auto text-4xl text-brand-300" />
+
+                      <p className="mt-3 font-semibold text-white">
+                        Drop to replace
+                        cover
+                      </p>
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -416,19 +635,46 @@ function MediaUploader({
               onClick={() =>
                 coverInputRef.current?.click()
               }
+              onDragEnter={(event) => {
+                preventFileDragDefaults(
+                  event,
+                );
+
+                setCoverDragActive(
+                  true,
+                );
+              }}
+              onDragOver={
+                preventFileDragDefaults
+              }
+              onDragLeave={(event) => {
+                preventFileDragDefaults(
+                  event,
+                );
+
+                setCoverDragActive(
+                  false,
+                );
+              }}
+              onDrop={handleCoverDrop}
               disabled={uploadDisabled}
-              className="focus-ring grid min-h-52 w-full place-items-center rounded-2xl border border-dashed border-white/15 bg-white/[0.025] p-6 text-center transition hover:border-brand-400/40 hover:bg-brand-400/[0.04] disabled:cursor-not-allowed disabled:opacity-40"
+              className={`focus-ring grid min-h-52 w-full place-items-center rounded-2xl border border-dashed p-6 text-center transition disabled:cursor-not-allowed disabled:opacity-40 ${
+                coverDragActive
+                  ? "border-brand-300 bg-brand-400/[0.08] ring-2 ring-brand-400/20"
+                  : "border-white/15 bg-white/[0.025] hover:border-brand-400/40 hover:bg-brand-400/[0.04]"
+              }`}
             >
               <span>
                 <FiUploadCloud className="mx-auto text-4xl text-brand-300" />
 
                 <span className="mt-4 block font-semibold text-slate-200">
-                  Upload cover image
+                  Drop cover image here
                 </span>
 
                 <span className="mt-2 block text-sm text-slate-500">
-                  JPG, PNG, WebP or GIF.
-                  Maximum 10 MB.
+                  Or click to browse. JPG,
+                  PNG, WebP or GIF, maximum
+                  10 MB.
                 </span>
               </span>
             </button>
@@ -455,7 +701,7 @@ function MediaUploader({
             accept="image/jpeg,image/png,image/webp,image/gif"
             multiple
             onChange={
-              handleScreenshotsUpload
+              handleScreenshotsInputChange
             }
             disabled={uploadDisabled}
             className="hidden"
@@ -491,90 +737,246 @@ function MediaUploader({
           />
         )}
 
-        {!screenshotsUploading &&
-          screenshots.length === 0 && (
-            <button
-              type="button"
-              onClick={() =>
-                screenshotsInputRef.current?.click()
-              }
-              disabled={uploadDisabled}
-              className="focus-ring grid min-h-44 w-full place-items-center rounded-2xl border border-dashed border-white/15 bg-white/[0.025] p-6 text-center transition hover:border-brand-400/40 disabled:opacity-40"
-            >
-              <span>
-                <FiImage className="mx-auto text-3xl text-brand-300" />
+        {!screenshotsUploading && (
+          <button
+            type="button"
+            onClick={() =>
+              screenshotsInputRef.current?.click()
+            }
+            onDragEnter={(event) => {
+              preventFileDragDefaults(
+                event,
+              );
 
-                <span className="mt-3 block font-medium text-slate-200">
-                  Select multiple screenshots
-                </span>
+              setScreenshotsDragActive(
+                true,
+              );
+            }}
+            onDragOver={
+              preventFileDragDefaults
+            }
+            onDragLeave={(event) => {
+              preventFileDragDefaults(
+                event,
+              );
 
-                <span className="mt-2 block text-sm text-slate-500">
-                  You can select several
-                  images together.
-                </span>
+              setScreenshotsDragActive(
+                false,
+              );
+            }}
+            onDrop={
+              handleScreenshotsDrop
+            }
+            disabled={
+              uploadDisabled ||
+              screenshots.length >=
+                MAX_SCREENSHOTS
+            }
+            className={`focus-ring mb-5 grid min-h-32 w-full place-items-center rounded-2xl border border-dashed p-5 text-center transition disabled:cursor-not-allowed disabled:opacity-40 ${
+              screenshotsDragActive
+                ? "border-brand-300 bg-brand-400/[0.08] ring-2 ring-brand-400/20"
+                : "border-white/15 bg-white/[0.025] hover:border-brand-400/40"
+            }`}
+          >
+            <span>
+              <FiImage className="mx-auto text-3xl text-brand-300" />
+
+              <span className="mt-3 block font-medium text-slate-200">
+                Drop multiple screenshots
+                here
               </span>
-            </button>
-          )}
+
+              <span className="mt-1 block text-sm text-slate-500">
+                Or click to select files
+              </span>
+            </span>
+          </button>
+        )}
 
         {screenshots.length > 0 && (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {screenshots.map(
-              (
-                screenshot,
-                screenshotIndex,
-              ) => (
-                <article
-                  key={`${screenshot.publicId || screenshot.url}-${screenshotIndex}`}
-                  className="group overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]"
-                >
-                  <div className="relative aspect-video overflow-hidden bg-ink-900">
-                    <img
-                      src={screenshot.url}
-                      alt={`Project screenshot ${screenshotIndex + 1}`}
-                      className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
-                    />
+          <>
+            <div className="mb-4 rounded-xl border border-white/10 bg-white/[0.025] p-3 text-xs leading-6 text-slate-500">
+              Drag screenshot cards to
+              reorder them, or use the left
+              and right arrow buttons. Save
+              the project to persist the new
+              order.
+            </div>
 
-                    <span className="absolute left-3 top-3 rounded-full bg-ink-950/80 px-2.5 py-1 text-xs font-semibold text-slate-200 backdrop-blur">
-                      {screenshotIndex + 1}
-                    </span>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {screenshots.map(
+                (
+                  screenshot,
+                  screenshotIndex,
+                ) => {
+                  const isDropTarget =
+                    screenshotDropIndex ===
+                      screenshotIndex &&
+                    draggedScreenshotIndex !==
+                      screenshotIndex;
 
-                    <button
-                      type="button"
-                      onClick={() =>
-                        removeScreenshot(
+                  return (
+                    <article
+                      key={`${screenshot.publicId || screenshot.url}-${screenshotIndex}`}
+                      draggable={
+                        !uploadDisabled
+                      }
+                      onDragStart={(
+                        event,
+                      ) =>
+                        handleScreenshotDragStart(
+                          event,
                           screenshotIndex,
                         )
                       }
-                      disabled={
-                        uploadDisabled
-                      }
-                      aria-label={`Remove screenshot ${screenshotIndex + 1}`}
-                      className="focus-ring absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-xl border border-red-300/20 bg-ink-950/85 text-red-300 backdrop-blur transition hover:border-red-300/50 disabled:opacity-40"
-                    >
-                      <FiTrash2 />
-                    </button>
-                  </div>
+                      onDragEnd={() => {
+                        setDraggedScreenshotIndex(
+                          null,
+                        );
 
-                  <div className="p-3">
-                    <p className="truncate text-xs text-slate-500">
-                      {screenshot.originalName ||
-                        screenshot.publicId ||
-                        "Screenshot"}
-                    </p>
-                  </div>
-                </article>
-              ),
-            )}
-          </div>
+                        setScreenshotDropIndex(
+                          null,
+                        );
+                      }}
+                      onDragOver={(event) => {
+                        event.preventDefault();
+
+                        event.dataTransfer.dropEffect =
+                          "move";
+
+                        setScreenshotDropIndex(
+                          screenshotIndex,
+                        );
+                      }}
+                      onDragLeave={() => {
+                        if (
+                          screenshotDropIndex ===
+                          screenshotIndex
+                        ) {
+                          setScreenshotDropIndex(
+                            null,
+                          );
+                        }
+                      }}
+                      onDrop={(event) =>
+                        handleScreenshotCardDrop(
+                          event,
+                          screenshotIndex,
+                        )
+                      }
+                      className={`group overflow-hidden rounded-2xl border bg-white/[0.03] transition ${
+                        isDropTarget
+                          ? "scale-[1.02] border-brand-300 ring-2 ring-brand-400/20"
+                          : "border-white/10"
+                      } ${
+                        draggedScreenshotIndex ===
+                        screenshotIndex
+                          ? "opacity-40"
+                          : ""
+                      }`}
+                    >
+                      <div className="relative aspect-video overflow-hidden bg-ink-900">
+                        <img
+                          src={
+                            screenshot.url
+                          }
+                          alt={`Project screenshot ${screenshotIndex + 1}`}
+                          className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+                        />
+
+                        <div className="absolute left-3 top-3 flex items-center gap-2">
+                          <span className="rounded-full bg-ink-950/85 px-2.5 py-1 text-xs font-semibold text-slate-200 backdrop-blur">
+                            {screenshotIndex +
+                              1}
+                          </span>
+
+                          <span className="grid h-8 w-8 cursor-grab place-items-center rounded-lg border border-white/10 bg-ink-950/85 text-slate-300 backdrop-blur active:cursor-grabbing">
+                            <FiMove />
+                          </span>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            removeScreenshot(
+                              screenshotIndex,
+                            )
+                          }
+                          disabled={
+                            uploadDisabled
+                          }
+                          aria-label={`Remove screenshot ${screenshotIndex + 1}`}
+                          className="focus-ring absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-xl border border-red-300/20 bg-ink-950/85 text-red-300 backdrop-blur transition hover:border-red-300/50 disabled:opacity-40"
+                        >
+                          <FiTrash2 />
+                        </button>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-3 p-3">
+                        <p className="min-w-0 truncate text-xs text-slate-500">
+                          {screenshot.originalName ||
+                            screenshot.publicId ||
+                            "Screenshot"}
+                        </p>
+
+                        <div className="flex shrink-0 gap-1">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              moveScreenshot(
+                                screenshotIndex,
+                                screenshotIndex -
+                                  1,
+                              )
+                            }
+                            disabled={
+                              uploadDisabled ||
+                              screenshotIndex ===
+                                0
+                            }
+                            aria-label={`Move screenshot ${screenshotIndex + 1} left`}
+                            className="focus-ring grid h-8 w-8 place-items-center rounded-lg border border-white/10 bg-white/5 text-slate-400 transition hover:border-brand-400/30 hover:text-brand-300 disabled:cursor-not-allowed disabled:opacity-25"
+                          >
+                            <FiArrowLeft />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() =>
+                              moveScreenshot(
+                                screenshotIndex,
+                                screenshotIndex +
+                                  1,
+                              )
+                            }
+                            disabled={
+                              uploadDisabled ||
+                              screenshotIndex ===
+                                screenshots.length -
+                                  1
+                            }
+                            aria-label={`Move screenshot ${screenshotIndex + 1} right`}
+                            className="focus-ring grid h-8 w-8 place-items-center rounded-lg border border-white/10 bg-white/5 text-slate-400 transition hover:border-brand-400/30 hover:text-brand-300 disabled:cursor-not-allowed disabled:opacity-25"
+                          >
+                            <FiArrowRight />
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                },
+              )}
+            </div>
+          </>
         )}
       </section>
 
       <p className="text-xs leading-6 text-slate-600">
-        Removing an image here removes it
-        from this project form. Permanent
-        deletion from the Cloudinary account
-        requires a secure signed server-side
-        operation.
+        Removing media from this form
+        removes its Firestore reference
+        after saving. It does not
+        permanently delete the asset from
+        Cloudinary.
       </p>
     </div>
   );
