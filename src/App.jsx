@@ -1,7 +1,4 @@
-import {
-  Route,
-  Routes,
-} from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 
 import AdminDashboard from "./admin/AdminDashboard";
 import AdminLogin from "./admin/AdminLogin";
@@ -11,64 +8,68 @@ import ProtectedRoute from "./admin/ProtectedRoute";
 import SiteContentEditor from "./admin/SiteContentEditor";
 
 import About from "./components/About";
-import BackgroundEffects from "./components/BackgroundEffects";
+import AssetStoreShowcase from "./components/AssetStoreShowcase";
 import Contact from "./components/Contact";
 import Experience from "./components/Experience";
-import Footer from "./components/Footer";
 import Hero from "./components/Hero";
-import Navbar from "./components/Navbar";
 import NotFound from "./components/NotFound";
 import PortfolioSeo from "./components/PortfolioSeo";
 import Projects from "./components/Projects";
-import ScrollToTop from "./components/ScrollToTop";
+import PublicSiteLayout from "./components/PublicSiteLayout";
 import Skills from "./components/Skills";
 
-import SiteContentProvider from "./context/SiteContentProvider";
+import AssetStoreProductPage from "./pages/AssetStoreProductPage";
+import AssetStoreProductsPage from "./pages/AssetStoreProductsPage";
+import SupportPage from "./pages/SupportPage";
 
 function PortfolioWebsite() {
   return (
-    <SiteContentProvider>
+    <PublicSiteLayout>
       <PortfolioSeo />
-
-      <div className="min-h-screen overflow-x-hidden bg-ink-950 text-slate-100">
-        <BackgroundEffects />
-
-        <Navbar />
-
-        <main className="relative z-10">
-          <Hero />
-
-          <About />
-
-          <Skills />
-
-          <Projects />
-
-          <Experience />
-
-          <Contact />
-        </main>
-
-        <Footer />
-
-        <ScrollToTop />
-      </div>
-    </SiteContentProvider>
+      <Hero />
+      <About />
+      <Skills />
+      <Projects />
+      <AssetStoreShowcase />
+      <Experience />
+      <Contact />
+    </PublicSiteLayout>
   );
 }
 
 function App() {
   return (
     <Routes>
+      <Route path="/" element={<PortfolioWebsite />} />
+
       <Route
-        path="/"
-        element={<PortfolioWebsite />}
+        path="/asset-store"
+        element={
+          <PublicSiteLayout>
+            <AssetStoreProductsPage />
+          </PublicSiteLayout>
+        }
       />
 
       <Route
-        path="/admin/login"
-        element={<AdminLogin />}
+        path="/asset-store/:slug"
+        element={
+          <PublicSiteLayout>
+            <AssetStoreProductPage />
+          </PublicSiteLayout>
+        }
       />
+
+      <Route
+        path="/support"
+        element={
+          <PublicSiteLayout>
+            <SupportPage />
+          </PublicSiteLayout>
+        }
+      />
+
+      <Route path="/admin/login" element={<AdminLogin />} />
 
       <Route
         path="/admin"
@@ -106,10 +107,7 @@ function App() {
         }
       />
 
-      <Route
-        path="*"
-        element={<NotFound />}
-      />
+      <Route path="*" element={<NotFound />} />
     </Routes>
   );
 }

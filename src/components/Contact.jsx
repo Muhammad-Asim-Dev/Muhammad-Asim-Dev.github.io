@@ -59,7 +59,7 @@ function Contact() {
         <SectionTitle
           eyebrow="Contact"
           title="Let us discuss a Unity role, game project, or gameplay system."
-          description="Add your correct email and LinkedIn address inside portfolioData.js before publishing."
+          description="For Unity development opportunities, project discussions, or product support, use the contact options below."
         />
 
         <motion.div
